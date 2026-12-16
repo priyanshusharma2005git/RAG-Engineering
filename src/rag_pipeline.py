@@ -6,6 +6,7 @@ from pathlib import Path
 from sentence_transformers import SentenceTransformer
 
 from src.monitoring.request_logger import log_request
+from src.semantic_cache import search_cache, save_to_cache
 
 
 # -----------------------------------
@@ -262,33 +263,74 @@ def ask_question(question):
 
     print("UPDATED RAG PIPELINE IS RUNNING")
 
-    print("\nRetrieving relevant documents...")
-
-    # Initialize metrics
+    # -----------------------------
+    # INITIALIZE METRICS
+    # -----------------------------
 
     retrieval_latency = 0
-
     generation_latency = 0
-
     total_start = time.perf_counter()
 
     input_tokens = 0
-
     output_tokens = 0
 
     status = "success"
+    cache_hit = False
+    route = "baseline"
 
     try:
+
+        # -----------------------------
+        # SEMANTIC CACHE CHECK
+        # -----------------------------
+
+        print("\nChecking semantic cache...")
+
+        cache_start = time.perf_counter()
+
+        cached_result = search_cache(
+            question,
+            embedding_model
+        )
+
+        retrieval_latency = (
+            time.perf_counter() - cache_start
+        )
+
+        # CACHE HIT
+        if cached_result:
+
+            print("\nCACHE HIT!")
+
+            cache_hit = True
+            route = "semantic_cache"
+
+            result = {
+                "question": question,
+                "answer": cached_result["answer"],
+                "sources": cached_result["sources"]
+            }
+
+            print(
+                f"Similarity: {cached_result['similarity']:.4f}"
+            )
+
+            return result
+
+        # CACHE MISS
+        print("\nCACHE MISS!")
 
         # -----------------------------
         # RETRIEVAL
         # -----------------------------
 
+        print("\nRetrieving relevant documents...")
+
         retrieval_start = time.perf_counter()
 
         documents = retrieve_documents(question)
 
-        retrieval_latency = (
+        retrieval_latency += (
             time.perf_counter() - retrieval_start
         )
 
@@ -296,17 +338,11 @@ def ask_question(question):
 
             status = "no_documents"
 
-            result = {
-
+            return {
                 "question": question,
-
                 "answer": "No relevant documentation was found.",
-
                 "sources": []
-
             }
-
-            return result
 
         # -----------------------------
         # BUILD CONTEXT
@@ -333,7 +369,6 @@ def ask_question(question):
         )
 
         input_tokens = metadata["input_tokens"]
-
         output_tokens = metadata["output_tokens"]
 
         # -----------------------------
@@ -360,6 +395,29 @@ def ask_question(question):
 
             })
 
+        # -----------------------------
+        # SAVE ANSWER TO CACHE
+        # -----------------------------
+
+        try:
+
+            save_to_cache(
+                question,
+                answer,
+                sources,
+                embedding_model
+            )
+
+        except Exception as cache_error:
+
+            print(
+                f"Cache saving failed: {cache_error}"
+            )
+
+        # -----------------------------
+        # FINAL RESPONSE
+        # -----------------------------
+
         result = {
 
             "question": question,
@@ -381,7 +439,7 @@ def ask_question(question):
     finally:
 
         # -----------------------------
-        # CALCULATE TOTAL LATENCY
+        # TOTAL LATENCY
         # -----------------------------
 
         total_latency = (
@@ -389,7 +447,7 @@ def ask_question(question):
         )
 
         # -----------------------------
-        # SAVE REQUEST METRICS
+        # REQUEST LOGGING
         # -----------------------------
 
         try:
@@ -400,9 +458,9 @@ def ask_question(question):
 
                 model=LLM_MODEL,
 
-                cache_hit=False,
+                cache_hit=cache_hit,
 
-                route="baseline",
+                route=route,
 
                 retrieval_latency=round(
                     retrieval_latency, 4
@@ -429,6 +487,14 @@ def ask_question(question):
             print("\nREQUEST METRICS")
 
             print("------------------------------")
+
+            print(
+                f"Cache hit: {cache_hit}"
+            )
+
+            print(
+                f"Route: {route}"
+            )
 
             print(
                 f"Retrieval latency: {retrieval_latency:.4f}s"
