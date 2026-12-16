@@ -1,0 +1,88 @@
+Title: PostgreSQL: Documentation: 19: Chapter 6. Data Manipulation
+Source: https://www.postgresql.org/docs/current/dml.html
+
+November 19, 2026:
+PostgreSQL 19 Released!
+Documentation
+→
+PostgreSQL 19
+Supported Versions:
+Current
+(
+19
+)
+                        
+                      
+                         /
+18
+/
+17
+/
+16
+/
+15
+Development Versions:
+devel
+Unsupported versions:
+14
+/
+13
+/
+12
+/
+11
+/
+10
+/
+9.6
+/
+9.5
+/
+9.4
+/
+9.3
+/
+9.2
+/
+9.1
+/
+9.0
+/
+8.4
+/
+8.3
+/
+8.2
+/
+8.1
+/
+8.0
+/
+7.4
+/
+7.3
+Chapter 6. Data Manipulation
+Prev
+Up
+Part II. The SQL Language
+Home
+Next
+Chapter 6. Data Manipulation
+Table of Contents
+6.1. Inserting Data
+6.2. Updating Data
+6.3. Deleting Data
+6.4. Returning Data from Modified Rows
+The previous chapter discussed how to create tables and other structures to hold your data. Now it is time to fill the tables with data. This chapter covers how to insert, update, and delete table data. The chapter after this will finally explain how to extract your long-lost data from the database.
+Prev
+Up
+Next
+5.16. Dependency Tracking
+Home
+6.1. Inserting Data
+Submit correction
+If you see anything in the documentation that is not correct, does not match
+              your experience with the particular feature or requires further clarification,
+              please use
+this form
+to report a documentation issue.

@@ -1,0 +1,136 @@
+doc_id,category,title,source,word_count
+python_001.txt,python,3. An Informal Introduction to Python — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/introduction.html,3496
+python_002.txt,python,4. More Control Flow Tools — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/controlflow.html,7014
+python_003.txt,python,5. Data Structures — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/datastructures.html,5243
+python_004.txt,python,6. Modules — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/modules.html,3833
+python_005.txt,python,9. Classes — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/classes.html,6228
+python_006.txt,python,8. Errors and Exceptions — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/errors.html,3915
+python_007.txt,python,7. Input and output — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/inputoutput.html,3663
+python_008.txt,python,12. Virtual Environments and Packages — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/venv.html,1208
+python_009.txt,python,10. Brief tour of the standard library — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/stdlib.html,1939
+python_010.txt,python,11. Brief tour of the standard library â part II — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/stdlib2.html,2607
+python_011.txt,python,15. Floating-Point Arithmetic: Issues and Limitations — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/floatingpoint.html,2158
+python_012.txt,python,14. Interactive Input Editing and History Substitution — Python 3.15.2 documentation,https://docs.python.org/3/tutorial/interactive.html,472
+python_013.txt,python,Built-in functions — Python 3.15.2 documentation,https://docs.python.org/3/library/functions.html,14338
+python_014.txt,python,os â Miscellaneous operating system interfaces — Python 3.15.2 documentation,https://docs.python.org/3/library/os.html,31550
+python_015.txt,python,json â JSON encoder and decoder — Python 3.15.2 documentation,https://docs.python.org/3/library/json.html,4688
+python_016.txt,python,pathlib â Object-oriented filesystem paths — Python 3.15.2 documentation,https://docs.python.org/3/library/pathlib.html,9826
+python_017.txt,python,collections â Container datatypes — Python 3.15.2 documentation,https://docs.python.org/3/library/collections.html,8426
+python_018.txt,python,asyncio â Asynchronous I/O — Python 3.15.2 documentation,https://docs.python.org/3/library/asyncio.html,560
+python_019.txt,python,threading â Thread-based parallelism — Python 3.15.2 documentation,https://docs.python.org/3/library/threading.html,8812
+python_020.txt,python,multiprocessing â Process-based parallelism — Python 3.15.2 documentation,https://docs.python.org/3/library/multiprocessing.html,20057
+fastapi_001.txt,fastapi,FastAPI - FastAPI,https://fastapi.tiangolo.com/,2368
+fastapi_002.txt,fastapi,First Steps - FastAPI,https://fastapi.tiangolo.com/tutorial/first-steps/,1859
+fastapi_003.txt,fastapi,Path Parameters - FastAPI,https://fastapi.tiangolo.com/tutorial/path-params/,1799
+fastapi_004.txt,fastapi,Query Parameters - FastAPI,https://fastapi.tiangolo.com/tutorial/query-params/,1056
+fastapi_005.txt,fastapi,Request Body - FastAPI,https://fastapi.tiangolo.com/tutorial/body/,1381
+fastapi_006.txt,fastapi,Body - Fields - FastAPI,https://fastapi.tiangolo.com/tutorial/body-fields/,870
+fastapi_007.txt,fastapi,Response Model - Return Type - FastAPI,https://fastapi.tiangolo.com/tutorial/response-model/,3693
+fastapi_008.txt,fastapi,Extra Models - FastAPI,https://fastapi.tiangolo.com/tutorial/extra-models/,1493
+fastapi_009.txt,fastapi,Dependencies - FastAPI,https://fastapi.tiangolo.com/tutorial/dependencies/,2067
+fastapi_010.txt,fastapi,Security - FastAPI,https://fastapi.tiangolo.com/tutorial/security/,690
+fastapi_011.txt,fastapi,Middleware - FastAPI,https://fastapi.tiangolo.com/tutorial/middleware/,677
+fastapi_012.txt,fastapi,CORS (Cross-Origin Resource Sharing) - FastAPI,https://fastapi.tiangolo.com/tutorial/cors/,817
+fastapi_013.txt,fastapi,Background Tasks - FastAPI,https://fastapi.tiangolo.com/tutorial/background-tasks/,1269
+fastapi_014.txt,fastapi,SQL (Relational) Databases - FastAPI,https://fastapi.tiangolo.com/tutorial/sql-databases/,20862
+fastapi_015.txt,fastapi,Testing - FastAPI,https://fastapi.tiangolo.com/tutorial/testing/,2010
+fastapi_016.txt,fastapi,Lifespan Events - FastAPI,https://fastapi.tiangolo.com/advanced/events/,1728
+fastapi_017.txt,fastapi,"Custom Response - HTML, Stream, File, others - FastAPI",https://fastapi.tiangolo.com/advanced/custom-response/,2191
+fastapi_018.txt,fastapi,WebSockets - FastAPI,https://fastapi.tiangolo.com/advanced/websockets/,2041
+fastapi_019.txt,fastapi,Sub Applications - Mounts - FastAPI,https://fastapi.tiangolo.com/advanced/sub-applications/,553
+fastapi_020.txt,fastapi,FastAPI in Containers - Docker - FastAPI,https://fastapi.tiangolo.com/deployment/docker/,4174
+docker_001.txt,docker,Docker Learn,https://docs.docker.com/get-started/,654
+docker_002.txt,docker,What is a container? | Docker Learn,https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/,2307
+docker_003.txt,docker,What is a container? | Docker Learn,https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/,2307
+docker_004.txt,docker,What is a container? | Docker Learn,https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-registry/,2307
+docker_005.txt,docker,Run a multi-container app with Compose | Docker Learn,https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-docker-compose/,2788
+docker_006.txt,docker,Write your first Dockerfile | Docker Learn,https://docs.docker.com/get-started/docker-concepts/building-images/writing-a-dockerfile/,2563
+docker_008.txt,docker,Storage | Docker Docs,https://docs.docker.com/engine/storage/,677
+docker_009.txt,docker,Networking overview | Docker Docs,https://docs.docker.com/engine/network/,1916
+docker_010.txt,docker,Docker Engine security | Docker Docs,https://docs.docker.com/engine/security/,2040
+docker_011.txt,docker,docker | Docker Docs,https://docs.docker.com/engine/reference/commandline/docker/,2741
+docker_012.txt,docker,Docker Compose | Docker Docs,https://docs.docker.com/compose/,247
+docker_013.txt,docker,Docker Build | Docker Docs,https://docs.docker.com/build/,218
+docker_014.txt,docker,Docker Hub | Docker Docs,https://docs.docker.com/docker-hub/,233
+docker_015.txt,docker,Install Docker Engine | Docker Docs,https://docs.docker.com/engine/install/,561
+machine_learning_001.txt,machine_learning,1. Supervised learning — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/supervised_learning.html,458
+machine_learning_002.txt,machine_learning,2. Unsupervised learning — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/unsupervised_learning.html,227
+machine_learning_003.txt,machine_learning,3. Model selection and evaluation — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/model_selection.html,153
+machine_learning_005.txt,machine_learning,1.1. Linear Models — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/linear_model.html,10000
+machine_learning_006.txt,machine_learning,1.10. Decision Trees — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/tree.html,4438
+machine_learning_007.txt,machine_learning,1.4. Support Vector Machines — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/svm.html,4744
+machine_learning_008.txt,machine_learning,"1.11. Ensembles: Gradient boosting, random forests, bagging, voting, stacking — scikit-learn 1.9.1 documentation",https://scikit-learn.org/stable/modules/ensemble.html,10462
+machine_learning_009.txt,machine_learning,2.3. Clustering — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/clustering.html,12402
+machine_learning_010.txt,machine_learning,1.6. Nearest Neighbors — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/neighbors.html,5038
+machine_learning_011.txt,machine_learning,1.9. Naive Bayes — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/naive_bayes.html,1581
+machine_learning_012.txt,machine_learning,"8.8. Pairwise metrics, Affinities and Kernels — scikit-learn 1.9.1 documentation",https://scikit-learn.org/stable/modules/metrics.html,1177
+machine_learning_013.txt,machine_learning,3.1. Cross-validation: evaluating estimator performance — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/cross_validation.html,6646
+machine_learning_014.txt,machine_learning,1.13. Feature selection — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/feature_selection.html,2015
+machine_learning_015.txt,machine_learning,8.4. Imputation of missing values — scikit-learn 1.9.1 documentation,https://scikit-learn.org/stable/modules/impute.html,2459
+deep_learning_002.txt,deep_learning,Learn the Basics — PyTorch Tutorials 2.15.0+cu132 documentation,https://docs.pytorch.org/tutorials/beginner/basics/intro.html,368
+deep_learning_004.txt,deep_learning,Datasets & DataLoaders — PyTorch Tutorials 2.15.0+cu132 documentation,https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html,1505
+deep_learning_005.txt,deep_learning,Transforms — PyTorch Tutorials 2.15.0+cu132 documentation,https://docs.pytorch.org/tutorials/beginner/basics/transforms_tutorial.html,592
+deep_learning_006.txt,deep_learning,Build the Neural Network — PyTorch Tutorials 2.15.0+cu132 documentation,https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html,1376
+deep_learning_007.txt,deep_learning,Automatic Differentiation with torch.autograd — PyTorch Tutorials 2.15.0+cu132 documentation,https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html,1525
+deep_learning_008.txt,deep_learning,Optimizing Model Parameters — PyTorch Tutorials 2.15.0+cu132 documentation,https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html,1961
+deep_learning_009.txt,deep_learning,Save and Load the Model — PyTorch Tutorials 2.15.0+cu132 documentation,https://docs.pytorch.org/tutorials/beginner/basics/saveloadrun_tutorial.html,749
+deep_learning_010.txt,deep_learning,Keras: The high-level API for TensorFlow  |  TensorFlow Core,https://www.tensorflow.org/guide/keras,821
+deep_learning_011.txt,deep_learning,The Sequential model  |  TensorFlow Core,https://www.tensorflow.org/guide/keras/sequential_model,2394
+deep_learning_012.txt,deep_learning,The Functional API  |  TensorFlow Core,https://www.tensorflow.org/guide/keras/functional_api,6061
+deep_learning_013.txt,deep_learning,Introduction to gradients and automatic differentiation  |  TensorFlow Core,https://www.tensorflow.org/guide/autodiff,3083
+deep_learning_014.txt,deep_learning,tf.data: Build TensorFlow input pipelines  |  TensorFlow Core,https://www.tensorflow.org/guide/data,9760
+deep_learning_015.txt,deep_learning,Convolutional Neural Network (CNN)  |  TensorFlow Core,https://www.tensorflow.org/tutorials/images/cnn,1562
+databases_001.txt,databases,PostgreSQL: Documentation: 19: Part I. Tutorial,https://www.postgresql.org/docs/current/tutorial.html,324
+databases_002.txt,databases,PostgreSQL: Documentation: 19: Chapter 5. Data Definition,https://www.postgresql.org/docs/current/ddl.html,384
+databases_003.txt,databases,PostgreSQL: Documentation: 19: Chapter 6. Data Manipulation,https://www.postgresql.org/docs/current/dml.html,198
+databases_004.txt,databases,PostgreSQL: Documentation: 19: Chapter 7. Queries,https://www.postgresql.org/docs/current/queries.html,257
+databases_005.txt,databases,PostgreSQL: Documentation: 19: Chapter 9. Functions and Operators,https://www.postgresql.org/docs/current/functions.html,712
+databases_006.txt,databases,PostgreSQL: Documentation: 19: Chapter 11. Indexes,https://www.postgresql.org/docs/current/indexes.html,238
+databases_007.txt,databases,PostgreSQL: Documentation: 19: Chapter 67. Transaction Processing,https://www.postgresql.org/docs/current/transactions.html,128
+databases_008.txt,databases,PostgreSQL: Documentation: 19: 5.5. Constraints,https://www.postgresql.org/docs/current/ddl-constraints.html,3860
+databases_009.txt,databases,PostgreSQL: Documentation: 19: Chapter 8. Data Types,https://www.postgresql.org/docs/current/datatype.html,975
+databases_010.txt,databases,PostgreSQL: Documentation: 19: Part II. The SQL Language,https://www.postgresql.org/docs/current/sql.html,847
+databases_011.txt,databases,"SQLAlchemy Unified Tutorial
+ —
+    SQLAlchemy 2.0 Documentation",https://docs.sqlalchemy.org/en/20/tutorial/index.html,1054
+databases_012.txt,databases,"SQLAlchemy ORM
+ —
+    SQLAlchemy 2.0 Documentation",https://docs.sqlalchemy.org/en/20/orm/,397
+databases_013.txt,databases,"SQLAlchemy Core
+ —
+    SQLAlchemy 2.0 Documentation",https://docs.sqlalchemy.org/en/20/core/,272
+databases_014.txt,databases,"ORM Querying Guide
+ —
+    SQLAlchemy 2.0 Documentation",https://docs.sqlalchemy.org/en/20/orm/queryguide/,871
+databases_015.txt,databases,"Working with Engines and Connections
+ —
+    SQLAlchemy 2.0 Documentation",https://docs.sqlalchemy.org/en/20/core/connections.html,38697
+ai_llm_001.txt,ai_llm,Transformers · Hugging Face,https://huggingface.co/docs/transformers/index,652
+ai_llm_002.txt,ai_llm,Text classification · Hugging Face,https://huggingface.co/docs/transformers/tasks/sequence_classification,1524
+ai_llm_003.txt,ai_llm,Question answering · Hugging Face,https://huggingface.co/docs/transformers/tasks/question_answering,1674
+ai_llm_005.txt,ai_llm,Tokenizer · Hugging Face,https://huggingface.co/docs/transformers/main_classes/tokenizer,20092
+ai_llm_006.txt,ai_llm,Models · Hugging Face,https://huggingface.co/docs/transformers/main_classes/model,6572
+ai_llm_010.txt,ai_llm,LangChain overview - Docs by LangChain,https://docs.langchain.com/oss/python/langchain/overview,1423
+ai_llm_011.txt,ai_llm,Retrieval Augmented Generation (RAG) with Deep Agents - Docs by LangChain,https://docs.langchain.com/oss/python/langchain/rag,6500
+ai_llm_012.txt,ai_llm,Retrieval - Docs by LangChain,https://docs.langchain.com/oss/python/langchain/retrieval,1541
+ai_llm_013.txt,ai_llm,Introduction - Chroma Docs,https://docs.trychroma.com/,194
+ai_llm_014.txt,ai_llm,Introduction - Chroma Docs,https://docs.trychroma.com/docs/overview/introduction,194
+ai_llm_015.txt,ai_llm,Manage Collections - Chroma Docs,https://docs.trychroma.com/docs/collections/manage-collections,1614
+ai_llm_016.txt,ai_llm,Query and Get - Chroma Docs,https://docs.trychroma.com/docs/querying-collections/query-and-get,2185
+ai_llm_017.txt,ai_llm,Embedding Functions - Chroma Docs,https://docs.trychroma.com/docs/embeddings/embedding-functions,1111
+ai_llm_018.txt,ai_llm,Getting Started - Chroma Docs,https://docs.trychroma.com/docs/overview/getting-started,1958
+devops_001.txt,devops,Git - Reference,https://git-scm.com/docs,145
+devops_002.txt,devops,Git - gittutorial Documentation,https://git-scm.com/docs/gittutorial,3196
+devops_003.txt,devops,Git - git-branch Documentation,https://git-scm.com/docs/git-branch,4054
+devops_004.txt,devops,Git - git-merge Documentation,https://git-scm.com/docs/git-merge,5970
+devops_005.txt,devops,Git - git-commit Documentation,https://git-scm.com/docs/git-commit,4787
+devops_006.txt,devops,GitHub Actions documentation - GitHub Docs,https://docs.github.com/en/actions,301
+devops_007.txt,devops,Get started with GitHub Actions - GitHub Docs,https://docs.github.com/en/actions/about-github-actions,103
+devops_008.txt,devops,Writing workflows - GitHub Docs,https://docs.github.com/en/actions/writing-workflows,92
+devops_009.txt,devops,Writing workflows - GitHub Docs,https://docs.github.com/en/actions/using-workflows,92
+devops_010.txt,devops,Deploying to third-party platforms - GitHub Docs,https://docs.github.com/en/actions/deployment,304
+devops_011.txt,devops,Concepts | Kubernetes,https://kubernetes.io/docs/concepts/,271
+devops_012.txt,devops,Cluster Architecture | Kubernetes,https://kubernetes.io/docs/concepts/architecture/,1593
+devops_013.txt,devops,Pods | Kubernetes,https://kubernetes.io/docs/concepts/workloads/pods/,3574
+devops_014.txt,devops,Service | Kubernetes,https://kubernetes.io/docs/concepts/services-networking/service/,6457
+devops_015.txt,devops,Storage | Kubernetes,https://kubernetes.io/docs/concepts/storage/,119

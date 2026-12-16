@@ -1,0 +1,141 @@
+Title: SQLAlchemy ORM
+ —
+    SQLAlchemy 2.0 Documentation
+Source: https://docs.sqlalchemy.org/en/20/orm/
+
+Release:
+2.0.58
+legacy version
+| Release Date: November 16, 2026
+SQLAlchemy 2.0 Documentation
+SQLAlchemy 2.0 Documentation
+legacy version
+Home
+|
+Download this Documentation
+Search terms:
+SQLAlchemy 2.0 Documentation
+Overview
+SQLAlchemy Unified Tutorial
+SQLAlchemy ORM
+¶
+ORM Quick Start
+ORM Mapped Class Configuration
+Relationship Configuration
+ORM Querying Guide
+Using the Session
+Events and Internals
+ORM Extensions
+ORM Examples
+SQLAlchemy Core
+Dialects
+Frequently Asked Questions
+Error Messages
+Changes and Migration
+Project Versions
+2.0.58
+Search terms:
+Home
+|
+Download this Documentation
+Previous:
+Further Reading
+Next:
+ORM Quick Start
+Up:
+Home
+On this page:
+SQLAlchemy ORM
+SQLAlchemy ORM
+¶
+Here, the Object Relational Mapper is introduced and fully described. If you
+want to work with higher-level SQL which is constructed automatically for you,
+as well as automated persistence of Python objects, proceed first to the
+tutorial.
+ORM Quick Start
+Declare Models
+Create an Engine
+Emit CREATE TABLE DDL
+Create Objects and Persist
+Simple SELECT
+SELECT with JOIN
+Make Changes
+Some Deletes
+Learn the above concepts in depth
+ORM Mapped Class Configuration
+ORM Mapped Class Overview
+Mapping Classes with Declarative
+Integration with dataclasses and attrs
+SQL Expressions as Mapped Attributes
+Changing Attribute Behavior
+Composite Column Types
+Mapping Class Inheritance Hierarchies
+Non-Traditional Mappings
+Configuring a Version Counter
+Class Mapping API
+Relationship Configuration
+Basic Relationship Patterns
+Adjacency List Relationships
+Configuring how Relationship Joins
+Working with Large Collections
+Collection Customization and API Details
+Special Relationship Persistence Patterns
+Using the legacy ‘backref’ relationship parameter
+Relationships API
+ORM Querying Guide
+Writing SELECT statements for ORM Mapped Classes
+Writing SELECT statements for Inheritance Mappings
+ORM-Enabled INSERT, UPDATE, and DELETE statements
+Column Loading Options
+Relationship Loading Techniques
+ORM API Features for Querying
+Legacy Query API
+Using the Session
+Session Basics
+State Management
+Cascades
+Transactions and Connection Management
+Additional Persistence Techniques
+Contextual/Thread-local Sessions
+Tracking queries, object and Session Changes with Events
+Session API
+Events and Internals
+ORM Events
+ORM Internals
+ORM Exceptions
+ORM Extensions
+Asynchronous I/O (asyncio)
+Association Proxy
+Automap
+Baked Queries
+Declarative Extensions
+Mypy  / Pep-484 Support for ORM Mappings
+Mutation Tracking
+Ordering List
+Horizontal Sharding
+Hybrid Attributes
+Indexable
+Alternate Class Instrumentation
+ORM Examples
+Mapping Recipes
+Inheritance Mapping Recipes
+Special APIs
+Extending the ORM
+Previous:
+Further Reading
+Next:
+ORM Quick Start
+©
+Copyright
+2007-2026, the SQLAlchemy authors and contributors.
+flambé!
+the dragon and
+The Alchemist
+image designs created and generously donated by
+Rotem Yaari
+.
+Created using
+Sphinx
+9.1.1.
+
+    Documentation last generated: Mon 30 Nov 2026 01:06:25 PM  EST

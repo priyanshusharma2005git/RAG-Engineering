@@ -1,0 +1,218 @@
+question_id,question,expected_category,retrieved_categories,retrieved_chunk_ids,relevant_retrieved_chunk_ids,retrieval_status,retrieval_hit,reciprocal_rank,precision_at_5,recall_at_5,retrieval_latency_ms,generation_status,generation_latency_ms,total_latency_ms,answer,retrieval_error,generation_error,answer_correctness,faithfulness
+1,How do I define a function in Python?,python,"python, python, python, python, python","python_002.txt_12, python_005.txt_12, python_002.txt_22, python_005.txt_7, python_004.txt_0",python_002.txt_12,success,1,1.0,0.2,0.25,17.46,success,139782.91,139800.37,"To define a function in Python, you can use the `def` keyword followed by the function name and a set of parentheses containing the function parameters.
+
+Here is an example:
+```python
+def greet(name):
+    print(f""Hello, {name}!"")
+```
+This defines a function called `greet` that takes a single argument `name`. The function prints a greeting message to the console.
+
+Source: [4.9.2. Keyword Arguments](https://docs.python.org/3.15.2/tutorial/stdlib.html#functions-and-variables)
+
+Note that you can also define functions with default argument values, as shown in the example:
+```python
+def greet(name, message=""Hello""):
+    print(f""{message}, {name}!"")
+```
+This defines a function called `greet` that takes two arguments: `name` and `message`. The `message` argument has a default value of `""Hello""`, so you can call the function with only one argument and it will use the default message.
+
+Source: [4.9.2. Keyword Arguments](https://docs.python.org/3.15.2/tutorial/stdlib.html#functions-and-variables)
+
+You can also define functions with arbitrary argument lists, as shown in the example:
+```python
+def greet(*args):
+    for arg in args:
+        print(arg)
+```
+This defines a function called `greet` that takes a variable number of arguments. The function prints each argument to the console.
+
+Source: [4.9.5. Unpacking Argument Lists](https://docs.python.org/3.15.2/tutorial/stdlib.html#functions-and-variables)
+
+I hope this helps! Let me know if you have any other questions.",,,,
+2,How do I create a POST endpoint in FastAPI?,fastapi,"fastapi, fastapi, fastapi, fastapi, fastapi","fastapi_002.txt_5, fastapi_002.txt_3, fastapi_012.txt_1, fastapi_001.txt_4, fastapi_002.txt_7",fastapi_002.txt_5,success,1,1.0,0.2,0.5,265.9,success,123557.44,123823.33,"To create a POST endpoint in FastAPI, you can use the `@app.post()` decorator, as shown in the example below:
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Item(BaseModel):
+    name: str
+    price: float
+    is_offer: bool | None = None
+
+@app.post(""/items/"")
+async def create_item(item: Item):
+    return {""item_name"": item.name, ""item_id"": item.price}
+```
+
+In this example, the `create_item` function is decorated with `@app.post(""/items/"")`, which tells FastAPI that this function handles POST requests to the `/items/` endpoint. The `item` parameter is of type `Item`, which is a Pydantic model that defines the structure of the data that will be sent in the request body.
+
+When a POST request is made to the `/items/` endpoint, FastAPI will call the `create_item` function with the data from the request body, and return a response with the data in the format specified by the `Item` model.
+
+Source: [1] ""Define a path operation decorator"" section, [4] ""FastAPI - FastAPI"" section, and [5] ""First Steps - FastAPI"" section.",,,,
+3,What is the purpose of a Dockerfile?,docker,"docker, docker, fastapi, docker, docker","docker_006.txt_1, docker_006.txt_0, fastapi_020.txt_1, docker_010.txt_2, docker_010.txt_0","docker_006.txt_1, docker_006.txt_0",success,1,1.0,0.4,1.0,344.38,success,99462.89,99807.26,"According to the documentation, the purpose of a Dockerfile is to provide a list of instructions that Docker follows to build an image. The instructions in a Dockerfile are used to create a container image, which is a static version of all the files, environment variables, and the default command/program that should be present in a container.
+
+A Dockerfile is used to turn a list of instructions into a file that the computer follows the same way every time, allowing anyone with Docker to run that image and get exactly what you built. This is stated in the guide: ""A Dockerfile turns that list into a file the computer follows the same way every time. Docker reads it and produces an image: your app, its dependencies, and the runtime it needs, packaged together.""
+
+In other words, a Dockerfile is a blueprint that tells Docker how to build an image, which can then be used to create a container. This allows developers to package their application and its dependencies into a single image, making it easy to deploy and run the application on different environments.
+
+Source: [1] ""What a Dockerfile is"" and [2] ""Write your first Dockerfile | Docker Learn""",,,,
+4,What is supervised learning?,machine_learning,"machine_learning, machine_learning, machine_learning, machine_learning, machine_learning","machine_learning_010.txt_0, machine_learning_001.txt_0, machine_learning_008.txt_19, machine_learning_008.txt_0, machine_learning_001.txt_2",machine_learning_010.txt_0,success,1,1.0,0.2,0.5,136.51,success,114153.11,114289.62,"Supervised learning is a type of machine learning where the algorithm is trained on labeled data, meaning that the data is already classified or categorized into different classes or groups. The goal of supervised learning is to learn a mapping between input data and output labels, so that the algorithm can make predictions on new, unseen data.
+
+In supervised learning, the algorithm is trained on a dataset that consists of input features and corresponding output labels. The algorithm learns to identify patterns and relationships between the input features and output labels, and uses this knowledge to make predictions on new data.
+
+Supervised learning is often used for classification problems, where the goal is to predict a categorical label or class. For example, a supervised learning algorithm might be used to classify images into different categories (e.g. animals, vehicles, etc.). Supervised learning can also be used for regression problems, where the goal is to predict a continuous output value.
+
+The scikit-learn documentation provides more information on supervised learning, including various algorithms and techniques for classification and regression tasks.
+
+[1] scikit-learn 1.9.1 documentation, ""Supervised learning""
+
+[2] scikit-learn 1.9.1 documentation, ""1.1. Linear Models""
+
+[3] scikit-learn 1.9.1 documentation, ""1.11. Ensembles: Gradient boosting, random forests, bagging, voting, stacking""
+
+[4] scikit-learn 1.9.1 documentation, ""1.11. Ensembles: Gradient boosting, random forests, bagging, voting, stacking""
+
+Note that the scikit-learn documentation does not provide a separate section on ""supervised learning"" as a category, but rather provides information on supervised learning as part of the broader category of ""supervised learning"" and ""linear models"".",,,,
+5,How does a neural network learn?,deep_learning,"deep_learning, deep_learning, deep_learning, deep_learning, deep_learning","deep_learning_007.txt_0, deep_learning_006.txt_0, deep_learning_002.txt_0, deep_learning_006.txt_1, deep_learning_013.txt_0","deep_learning_007.txt_0, deep_learning_013.txt_0",success,1,1.0,0.4,0.6667,120.35,success,154118.34,154238.69,"According to the PyTorch documentation, a neural network learns by adjusting its parameters (model weights) according to the gradient of the loss function with respect to the given parameter, using the back propagation algorithm.
+
+In PyTorch, this process is supported by the built-in differentiation engine called `torch.autograd`. It computes the gradients of the loss function with respect to the model parameters, which are then used to update the parameters during training.
+
+The process can be summarized as follows:
+
+1. The model is trained on a dataset, and the loss function is computed for each sample.
+2. The gradients of the loss function with respect to the model parameters are computed using `torch.autograd`.
+3. The gradients are then used to update the model parameters during training, which involves adjusting the parameters according to the gradients.
+
+This process is described in more detail in the PyTorch documentation, specifically in the section on ""Automatic Differentiation with `torch.autograd`"".
+
+Source: [1] PyTorch Tutorials 2.15.0+cu132 documentation, ""Automatic Differentiation with torch.autograd""
+
+Additionally, the PyTorch documentation also explains how the gradients are computed using the `torch.autograd` engine, which involves recording the operations in a computational graph and then traversing the graph in reverse order to compute the gradients.
+
+Source: [1] PyTorch Tutorials 2.15.0+cu132 documentation, ""Automatic Differentiation with torch.autograd""
+
+It's worth noting that the process of learning in a neural network is a complex one, involving multiple steps and techniques, including optimization algorithms and regularization. However, the basic idea of adjusting the model parameters according to the gradients of the loss function is a fundamental concept in deep learning.",,,,
+6,What is database indexing?,databases,"databases, ai_llm, databases, machine_learning, fastapi","databases_006.txt_0, ai_llm_011.txt_6, databases_015.txt_57, machine_learning_009.txt_44, fastapi_014.txt_4","databases_006.txt_0, fastapi_014.txt_4",success,1,1.0,0.4,0.6667,466.95,success,123641.93,124108.88,"Database indexing is a technique used to improve the speed of data retrieval and manipulation in a database. An index is a data structure that contains a copy of the data, but only the relevant parts, allowing for faster lookup and retrieval of specific data.
+
+According to the PostgreSQL documentation [1], indexes are a common way to enhance database performance. An index allows the database server to find and retrieve specific rows much faster than it could do without an index.
+
+In PostgreSQL, indexes can be created on individual columns or on expressions, and they can be used to improve the performance of queries that filter on specific columns or expressions. For example, creating an index on the `name` column of a table can improve the performance of queries that filter on the `name` column.
+
+In addition to PostgreSQL, indexing is also used in other databases, such as SQL databases [5]. In SQL databases, indexing is used to improve the performance of queries by allowing the database to quickly locate specific data.
+
+The concept of indexing is also used in machine learning and natural language processing, such as in the VectorStore indexing technique described in [2]. In this technique, data is indexed using a vector store, which allows for efficient retrieval of relevant content based on numerical representations of the data.
+
+Overall, database indexing is an important technique for improving the performance and efficiency of databases, and it is used in a variety of contexts, including PostgreSQL, SQL databases, and machine learning and natural language processing.
+
+References:
+
+[1] PostgreSQL Documentation. (2026). Chapter 11. Indexes.
+
+[2] LangChain Documentation. (n.d.). Retrieval Augmented Generation (RAG) with Deep Agents.
+
+[5] FastAPI Documentation. (n.d.). SQL (Relational) Databases.",,,,
+7,What are text embeddings in NLP?,ai_llm,"ai_llm, ai_llm, ai_llm, ai_llm, ai_llm","ai_llm_017.txt_1, ai_llm_011.txt_10, ai_llm_017.txt_3, ai_llm_017.txt_0, ai_llm_005.txt_73",ai_llm_017.txt_0,success,1,1.0,0.2,0.5,122.27,success,162598.04,162720.32,"Text embeddings in NLP are numeric representations of text data that capture its semantic meaning. These embeddings are used as input to machine learning models, allowing them to understand the meaning of text data.
+
+Text embeddings are typically learned by training a neural network on a large corpus of text data, such as books, articles, or conversations. The network learns to represent each piece of text as a dense vector in a high-dimensional space, where similar texts are mapped to nearby points.
+
+Text embeddings have several key properties:
+
+1. **Semantic similarity**: Text embeddings capture the semantic meaning of text data, allowing models to understand the relationships between different pieces of text.
+2. **Vector space**: Text embeddings are represented as vectors in a high-dimensional space, where similar texts are mapped to nearby points.
+3. **Distance metric**: The distance between two text embeddings can be used to measure the semantic similarity between the corresponding texts.
+
+Text embeddings have numerous applications in NLP, including:
+
+1. **Text classification**: Text embeddings can be used as input to text classification models, allowing them to understand the meaning of text data and classify it into different categories.
+2. **Information retrieval**: Text embeddings can be used to improve the relevance of search results, by capturing the semantic meaning of text data.
+3. **Question answering**: Text embeddings can be used to improve the accuracy of question answering models, by capturing the semantic meaning of text data.
+
+There are several types of text embeddings, including:
+
+1. **Word embeddings**: Word embeddings, such as Word2Vec and GloVe, represent words as vectors in a high-dimensional space.
+2. **Document embeddings**: Document embeddings, such as Sentence Transformers, represent entire documents as vectors in a high-dimensional space.
+3. **Text embeddings**: Text embeddings, such as BERT and RoBERTa, represent entire texts as vectors in a high-dimensional space.
+
+In summary, text embeddings are a powerful tool in NLP, allowing models to understand the meaning of text data and capture its semantic relationships.
+
+Sources:
+
+[1] Chroma Docs. (n.d.). Embedding Functions. Retrieved from <https://chroma-docs.readthedocs.io/en/latest/ai_llm/Embedding-Functions.html>
+
+[2] Docs by LangChain. (n.d.). Retrieval Augmented Generation (RAG) with Deep Agents. Retrieved from <https://docs.langchain.ai/en/latest/ai_llm/RAG-with-Deep-Agents.html>
+
+[3] Chroma Docs. (n.d.). Embedding Functions. Retrieved from <https://chroma-docs.readthedocs.io/en/latest/ai_llm/Embedding-Functions.html>
+
+[4] Chroma Docs. (n.d.). Embedding Functions. Retrieved from <https://chroma-docs.readthedocs.io/en/latest/ai_llm/Embedding-Functions.html>
+
+[5] Hugging Face. (n.d.). Tokenizer. Retrieved from <https://huggingface.co/docs/transformers/chat_templating>",,,,
+8,What is the purpose of Git branching?,devops,"devops, devops, devops, devops, devops","devops_003.txt_8, devops_003.txt_10, devops_002.txt_4, devops_003.txt_12, devops_003.txt_3",devops_002.txt_4,success,1,1.0,0.2,0.5,142.07,success,108769.91,108911.98,"According to the Git documentation, the purpose of Git branching is to manage multiple development lines in a single repository.
+
+As stated in the Git tutorial documentation [3], ""A single Git repository can maintain multiple branches of development."" This allows developers to work on different features or tasks simultaneously without affecting the main codebase.
+
+Additionally, the Git documentation explains that branches are useful for ""trying something out"" [3]. This is supported by the example in the tutorial documentation, where a developer creates a new branch called ""crazy-idea"" and then deletes it when they regret their decision.
+
+The documentation also highlights the importance of branches in collaboration. For example, when working on a team, each developer can work on their own branch, and then merge their changes into the main branch when they're ready [4].
+
+In summary, the purpose of Git branching is to provide a way to manage multiple development lines, try out new ideas, and collaborate with others on a single repository.
+
+References:
+[3] Git tutorial documentation
+[4] Git documentation, section ""Using Git for collaboration""",,,,
+9,How does Python handle exceptions?,python,"python, python, python, python, python","python_006.txt_4, python_006.txt_5, python_006.txt_7, python_006.txt_3, python_006.txt_2","python_006.txt_4, python_006.txt_5, python_006.txt_2",success,1,1.0,0.6,1.0,148.24,success,148974.48,149122.72,"According to the Python documentation, exceptions are handled using a try-except statement. The try statement is executed first, and if no exception occurs, the except clause is skipped and execution continues. If an exception occurs during execution of the try clause, the rest of the clause is skipped, and then if its type matches the exception named after the except keyword, the except clause is executed, and then execution continues after the try-except block.
+
+If an exception occurs which does not match the exception named in the except clause, it is passed on to outer try statements; if no handler is found, it is an unhandled exception and execution stops with an error message.
+
+A try statement may have more than one except clause, to specify handlers for different exceptions. At most one handler will be executed. Handlers only handle exceptions that occur in the corresponding try clause, not in other handlers of the same try statement.
+
+For example, the following code demonstrates how to handle different exceptions:
+```
+try:
+    # code that may raise an exception
+except ValueError:
+    # handle ValueError
+except TypeError:
+    # handle TypeError
+except NameError:
+    # handle NameError
+```
+Source: [5]
+
+Additionally, the Python documentation explains that exceptions can be raised using the raise statement, which allows the programmer to force a specified exception to occur. The raise statement can also be used to re-raise an exception, allowing a caller to handle the exception as well.
+
+Source: [2]
+
+It's also worth noting that Python provides a number of built-in exceptions, including SystemExit, KeyboardInterrupt, and ValueError, among others. These exceptions are typically used to indicate that a program should terminate or handle an error in a specific way.
+
+Source: [1]
+
+Overall, Python's exception handling mechanism is designed to provide a flexible and powerful way to handle errors and exceptions in a program. By using try-except statements and the raise statement, programmers can write robust and reliable code that can handle a wide range of errors and exceptions.",,,,
+10,How can I deploy a FastAPI application using Docker?,fastapi,"fastapi, fastapi, fastapi, fastapi, fastapi","fastapi_020.txt_0, fastapi_002.txt_7, fastapi_020.txt_7, fastapi_020.txt_8, fastapi_020.txt_5","fastapi_020.txt_0, fastapi_020.txt_7, fastapi_020.txt_8, fastapi_020.txt_5",success,1,1.0,0.8,0.4444,524.67,success,140248.83,140773.5,"To deploy a FastAPI application using Docker, you can follow these steps:
+
+1. Create a `Dockerfile` in the root directory of your project with the following content:
+```
+FROM python:3.14
+WORKDIR /code
+COPY requirements.txt /code/requirements.txt
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+COPY . /code
+CMD [""fastapi"", ""run"", ""app/main.py"", ""--port"", ""80""]
+```
+This `Dockerfile` uses the official Python 3.14 image as the base, sets the working directory to `/code`, copies the `requirements.txt` file, installs the dependencies, copies the rest of the code, and sets the default command to run the FastAPI application.
+
+2. Create a `main.py` file in the `app` directory with your FastAPI application code.
+3. Create a `requirements.txt` file in the root directory with the dependencies required by your FastAPI application.
+4. Build the Docker image by running the command `docker build -t myimage .` in the terminal.
+5. Run the Docker container by running the command `docker run -d --name mycontainer -p 80:80 myimage` in the terminal.
+6. You can access your FastAPI application by visiting `http://192.168.99.100/items/5?q=somequery` or `http://127.0.0.1/items/5?q=somequery` in your web browser.
+
+Alternatively, you can use the `fastapi deploy` command to deploy your FastAPI application to a cloud provider. However, this requires additional setup and configuration.
+
+Source:
+[3], [4], [5]
+
+Note: Make sure to replace `myimage` with the actual name of your Docker image, and `mycontainer` with the actual name of your Docker container.",,,,

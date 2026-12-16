@@ -1,0 +1,261 @@
+Title: Transforms — PyTorch Tutorials 2.15.0+cu132 documentation
+Source: https://docs.pytorch.org/tutorials/beginner/basics/transforms_tutorial.html
+
+Rate this Page
+★
+★
+★
+★
+★
+beginner/basics/transforms_tutorial
+Run in Google Colab
+Colab
+Download Notebook
+Notebook
+View on GitHub
+GitHub
+Note
+Go to the end
+to download the full example code.
+Learn the Basics
+||
+Quickstart
+||
+Tensors
+||
+Datasets & DataLoaders
+||
+Transforms
+||
+Build Model
+||
+Autograd
+||
+Optimization
+||
+Save & Load Model
+Transforms
+#
+Created On: Feb 09, 2021 | Last Updated: May 07, 2026 | Last Verified: Not Verified
+Data does not always come in its final processed form that is required for
+training machine learning algorithms. We use
+transforms
+to perform some
+manipulation of the data and make it suitable for training.
+All TorchVision datasets have two parameters -
+transform
+to modify the features and
+target_transform
+to modify the labels - that accept callables containing the transformation logic.
+The
+torchvision.transforms
+module offers
+several commonly-used transforms out of the box.
+The FashionMNIST features are in PIL Image format, and the labels are integers.
+For training, we need the features as normalized tensors, and the labels as one-hot encoded tensors.
+To make these transformations, we use the
+torchvision.transforms.v2
+API along with
+torch.nn.functional.one_hot
+.
+import
+torch
+import
+torch.nn.functional
+as
+F
+from
+torchvision
+import
+datasets
+from
+torchvision.transforms
+import
+v2
+ds
+=
+datasets
+.
+FashionMNIST
+(
+root
+=
+"data"
+,
+train
+=
+True
+,
+download
+=
+True
+,
+transform
+=
+v2
+.
+Compose
+([
+v2
+.
+ToImage
+(),
+v2
+.
+ToDtype
+(
+torch
+.
+float32
+,
+scale
+=
+True
+)]),
+target_transform
+=
+v2
+.
+Lambda
+(
+lambda
+y
+:
+F
+.
+one_hot
+(
+torch
+.
+tensor
+(
+y
+),
+num_classes
+=
+10
+)
+.
+float
+()
+),
+)
+0%|          | 0.00/26.4M [00:00<?, ?B/s]
+  0%|          | 32.8k/26.4M [00:00<01:52, 235kB/s]
+  0%|          | 65.5k/26.4M [00:00<01:52, 234kB/s]
+  0%|          | 131k/26.4M [00:00<01:17, 340kB/s]
+  1%|          | 197k/26.4M [00:00<01:07, 389kB/s]
+  1%|          | 328k/26.4M [00:00<00:44, 584kB/s]
+  2%|▏         | 623k/26.4M [00:00<00:23, 1.10MB/s]
+  5%|▍         | 1.21M/26.4M [00:00<00:11, 2.11MB/s]
+  9%|▉         | 2.39M/26.4M [00:01<00:05, 4.10MB/s]
+ 18%|█▊        | 4.78M/26.4M [00:01<00:02, 8.13MB/s]
+ 32%|███▏      | 8.39M/26.4M [00:01<00:01, 13.5MB/s]
+ 45%|████▍     | 11.9M/26.4M [00:01<00:00, 16.9MB/s]
+ 58%|█████▊    | 15.2M/26.4M [00:01<00:00, 19.1MB/s]
+ 71%|███████   | 18.7M/26.4M [00:01<00:00, 20.8MB/s]
+ 84%|████████▍ | 22.3M/26.4M [00:01<00:00, 22.1MB/s]
+ 98%|█████████▊| 25.8M/26.4M [00:02<00:00, 23.0MB/s]
+100%|██████████| 26.4M/26.4M [00:02<00:00, 12.4MB/s]
+
+  0%|          | 0.00/29.5k [00:00<?, ?B/s]
+100%|██████████| 29.5k/29.5k [00:00<00:00, 207kB/s]
+100%|██████████| 29.5k/29.5k [00:00<00:00, 206kB/s]
+
+  0%|          | 0.00/4.42M [00:00<?, ?B/s]
+  1%|          | 32.8k/4.42M [00:00<00:19, 229kB/s]
+  1%|▏         | 65.5k/4.42M [00:00<00:19, 229kB/s]
+  3%|▎         | 131k/4.42M [00:00<00:12, 333kB/s]
+  4%|▍         | 197k/4.42M [00:00<00:11, 382kB/s]
+  8%|▊         | 360k/4.42M [00:00<00:06, 657kB/s]
+ 17%|█▋        | 754k/4.42M [00:00<00:02, 1.37MB/s]
+ 33%|███▎      | 1.47M/4.42M [00:01<00:01, 2.57MB/s]
+ 67%|██████▋   | 2.98M/4.42M [00:01<00:00, 5.10MB/s]
+100%|██████████| 4.42M/4.42M [00:01<00:00, 3.85MB/s]
+
+  0%|          | 0.00/5.15k [00:00<?, ?B/s]
+100%|██████████| 5.15k/5.15k [00:00<00:00, 33.0MB/s]
+ToImage() and ToDtype()
+#
+The
+torchvision.transforms.v2
+API replaces the legacy
+ToTensor
+transform with a two-step pipeline.
+v2.ToImage
+converts a PIL image or NumPy
+ndarray
+into a
+torchvision.tv_tensors.Image
+tensor, and
+v2.ToDtype
+with
+scale=True
+casts it to
+float32
+and scales the pixel intensity values to the range [0., 1.].
+Lambda Transforms
+#
+Lambda transforms apply any user-defined lambda function. Here, we use
+torch.nn.functional.one_hot
+to turn the integer label into a one-hot encoded tensor of size 10 (the number of labels in our dataset),
+then cast it to
+float
+to match the expected dtype.
+target_transform
+=
+v2
+.
+Lambda
+(
+lambda
+y
+:
+F
+.
+one_hot
+(
+torch
+.
+tensor
+(
+y
+),
+num_classes
+=
+10
+)
+.
+float
+()
+)
+Further Reading
+#
+Getting started with transforms v2
+torchvision.transforms.v2 API
+Total running time of the script:
+(0 minutes 6.410 seconds)
+Download
+Jupyter
+notebook:
+transforms_tutorial.ipynb
+Download
+Python
+source
+code:
+transforms_tutorial.py
+Download
+zipped:
+transforms_tutorial.zip
+On this page
+PyTorch Libraries
+ExecuTorch
+Helion
+torchao
+kineto
+torchtitan
+TorchRL
+torchvision
+torchaudio
+tensordict
+PyTorch on XLA Devices

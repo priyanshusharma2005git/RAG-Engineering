@@ -1,0 +1,54 @@
+Title: PostgreSQL: Documentation: 19: Chapter 67. Transaction Processing
+Source: https://www.postgresql.org/docs/current/transactions.html
+
+November 19, 2026:
+PostgreSQL 19 Released!
+Documentation
+→
+PostgreSQL 19
+Supported Versions:
+Current
+(
+19
+)
+                        
+                      
+                         /
+18
+/
+17
+/
+16
+Development Versions:
+devel
+Chapter 67. Transaction Processing
+Prev
+Up
+Part VII. Internals
+Home
+Next
+Chapter 67. Transaction Processing
+Table of Contents
+67.1. Transactions and Identifiers
+67.2. Transactions and Locking
+67.3. Subtransactions
+67.4. Two-Phase Transactions
+This chapter provides an overview of the internals of
+PostgreSQL
+'s transaction management system. The word transaction is often abbreviated as
+xact
+.
+Prev
+Up
+Next
+66.7. Heap-Only Tuples (
+HOT
+)
+Home
+67.1. Transactions and Identifiers
+Submit correction
+If you see anything in the documentation that is not correct, does not match
+              your experience with the particular feature or requires further clarification,
+              please use
+this form
+to report a documentation issue.

@@ -1,0 +1,15 @@
+Title: Get started with GitHub Actions - GitHub Docs
+Source: https://docs.github.com/en/actions/about-github-actions
+
+Get started with GitHub Actions
+Learn the basics of GitHub Actions.
+Quickstart for GitHub Actions
+Try out the core features of GitHub Actions in minutes.
+Understanding GitHub Actions
+Learn the basics of core concepts and essential terminology in GitHub Actions.
+Continuous integration
+You can create custom continuous integration (CI) workflows directly in your GitHub repository with GitHub Actions.
+Continuous deployment
+You can create custom continuous deployment (CD) workflows directly in your GitHub repository with GitHub Actions.
+GitHub Actions vs GitHub Apps
+Learn about the key differences between GitHub Actions and GitHub Apps to help you decide which is right for your use cases.

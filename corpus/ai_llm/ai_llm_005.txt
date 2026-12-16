@@ -1,0 +1,5999 @@
+Title: Tokenizer · Hugging Face
+Source: https://huggingface.co/docs/transformers/main_classes/tokenizer
+
+Transformers documentation
+Tokenizer
+Transformers
+🏡 View all docs
+AWS Trainium & Inferentia
+Accelerate
+Bitsandbytes
+CLI
+Chat UI
+Dataset viewer
+Datasets
+Deploying on AWS
+Diffusers
+Google Cloud
+Google TPUs
+Gradio
+Hub
+Hub Python Library
+Huggingface.js
+Inference Endpoints (dedicated)
+Inference Providers
+Kernels
+LeRobot
+Leaderboards
+Lighteval
+Microsoft Azure
+OpenEnv
+Optimum
+PEFT
+Reachy Mini
+Safetensors
+Sentence Transformers
+TRL
+Tasks
+Text Embeddings Inference
+Tokenizers
+Trackio
+Transformers
+Transformers.js
+Xet
+smolagents
+timm
+Search documentation
+main
+v5.24.1
+v5.23.0
+v5.22.2
+v5.21.1
+v5.20.2
+v5.19.0
+v5.17.0
+v5.15.1
+v5.14.0
+v5.13.1
+v5.12.0
+v5.11.0
+v5.10.4
+v5.9.0
+v5.8.1
+v5.7.0
+v5.6.2
+v5.5.4
+v5.4.0
+v5.3.0
+v5.2.0
+v5.1.0
+v5.0.0
+v4.57.6
+v4.56.2
+v4.55.4
+v4.53.3
+v4.52.3
+v4.51.3
+v4.50.0
+v4.49.0
+v4.48.2
+v4.47.1
+v4.46.3
+v4.45.2
+v4.44.2
+v4.43.4
+v4.42.4
+v4.41.2
+v4.40.2
+v4.39.3
+v4.38.2
+v4.37.2
+v4.36.1
+v4.35.2
+v4.34.1
+v4.33.3
+v4.32.1
+v4.31.0
+v4.30.0
+v4.29.1
+v4.28.1
+v4.27.2
+v4.26.1
+v4.25.1
+v4.24.0
+v4.23.1
+v4.22.2
+v4.21.3
+v4.20.1
+v4.19.4
+v4.18.0
+v4.17.0
+v4.16.2
+v4.15.0
+v4.14.1
+v4.13.0
+v4.12.5
+v4.11.3
+v4.10.1
+v4.9.2
+v4.8.2
+v4.7.0
+v4.6.0
+v4.5.1
+v4.4.2
+v4.3.3
+v4.2.2
+v4.1.1
+v4.0.1
+v3.5.1
+v3.4.0
+v3.3.1
+v3.2.0
+v3.1.0
+v3.0.2
+v2.11.0
+v2.10.0
+v2.9.1
+v2.8.0
+v2.7.0
+v2.6.0
+v2.5.1
+v2.4.1
+v2.3.0
+v2.2.2
+v2.1.1
+v2.0.0
+v1.2.0
+v1.1.0
+v1.0.0
+doc-builder-html
+AR
+EN
+ES
+FR
+ID
+JA
+KO
+PT
+RU
+TR
+VI
+ZH
+Join the Hugging Face community
+and get access to the augmented documentation experience
+Collaborate on models, datasets and Spaces
+Faster examples with accelerated inference
+Switch between documentation themes
+Sign Up
+to get started
+Copy page
+Tokenizer
+A tokenizer is in charge of preparing the inputs for a model. The library contains tokenizers for all the models. Most
+of the tokenizers are available in two flavors: a full python implementation and a “Fast” implementation based on the
+Rust library
+🤗 Tokenizers
+. The “Fast” implementations allow:
+a significant speed-up in particular when doing batched tokenization and
+additional methods to map between the original string (character and words) and the token space (e.g. getting the
+index of the token comprising a given character or the span of characters corresponding to a given token).
+The base classes
+PreTrainedTokenizer
+and
+PreTrainedTokenizerFast
+implement the common methods for encoding string inputs in model inputs (see below) and instantiating/saving python and
+“Fast” tokenizers either from a local file or directory or from a pretrained tokenizer provided by the library
+(downloaded from HuggingFace’s AWS S3 repository). They both rely on
+PreTrainedTokenizerBase
+that contains the common methods.
+PreTrainedTokenizer
+and
+PreTrainedTokenizerFast
+thus implement the main
+methods for using all the tokenizers:
+Tokenizing (splitting strings in sub-word token strings), converting tokens strings to ids and back, and
+encoding/decoding (i.e., tokenizing and converting to integers).
+Adding new tokens to the vocabulary in a way that is independent of the underlying structure (BPE, SentencePiece…).
+Managing special tokens (like mask, beginning-of-sentence, etc.): adding them, assigning them to attributes in the
+tokenizer for easy access and making sure they are not split during tokenization.
+decode()
+accepts a single sequence of ids or a batch of sequences.
+batch_decode()
+is kept for backward compatibility and expects a
+batch: an empty batch returns an empty list, and passing it a single sequence is deprecated, use
+decode
+instead.
+BatchEncoding
+holds the output of the
+PreTrainedTokenizerBase
+’s encoding methods (
+__call__
+,
+encode_plus
+and
+batch_encode_plus
+) and is derived from a Python dictionary. When the tokenizer is a pure python
+tokenizer, this class behaves just like a standard python dictionary and holds the various model inputs computed by
+these methods (
+input_ids
+,
+attention_mask
+…). When the tokenizer is a “Fast” tokenizer (i.e., backed by
+HuggingFace
+tokenizers library
+), this class provides in addition
+several advanced alignment methods which can be used to map between the original string (character and words) and the
+token space (e.g., getting the index of the token comprising a given character or the span of characters corresponding
+to a given token).
+Multimodal Tokenizer
+Apart from that each tokenizer can be a “multimodal” tokenizer which means that the tokenizer will hold all relevant special tokens
+as part of tokenizer attributes for easier access. For example, if the tokenizer is loaded from a vision-language model like LLaVA, you will
+be able to access
+tokenizer.image_token_id
+to obtain the special image token used as a placeholder.
+To enable extra special tokens for any type of tokenizer, you have to add the following lines and save the tokenizer. Extra special tokens do not
+have to be modality related and can be anything that the model often needs access to. In the below code, tokenizer at
+output_dir
+will have direct access
+to three more special tokens.
+Copied
+vision_tokenizer = AutoTokenizer.from_pretrained(
+"llava-hf/llava-1.5-7b-hf"
+,
+    extra_special_tokens={
+"image_token"
+:
+"<image>"
+,
+"boi_token"
+:
+"<image_start>"
+,
+"eoi_token"
+:
+"<image_end>"
+}
+)
+print
+(vision_tokenizer.image_token, vision_tokenizer.image_token_id)
+(
+"<image>"
+,
+32000
+)
+PreTrainedTokenizer
+class
+transformers.
+PythonBackend
+<
+source
+>
+(
+**kwargs
+)
+Parameters
+model_max_length
+(
+int
+,
+optional
+) —
+The maximum length (in number of tokens) for the inputs to the transformer model. When the tokenizer is
+loaded with
+from_pretrained()
+, this will be set to the
+value stored for the associated model in
+max_model_input_sizes
+(see above). If no value is provided, will
+default to VERY_LARGE_INTEGER (
+int(1e30)
+).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+truncation_side
+(
+str
+,
+optional
+) —
+The side on which the model should have truncation applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+chat_template
+(
+str
+,
+optional
+) —
+A Jinja template string that will be used to format lists of chat messages. See
+https://huggingface.co/docs/transformers/chat_templating
+for a full description.
+model_input_names
+(
+list[string]
+,
+optional
+) —
+The list of inputs accepted by the forward pass of the model (like
+"token_type_ids"
+or
+"attention_mask"
+). Default value is picked from the class attribute of the same name.
+bos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the beginning of a sentence.
+eos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the end of a sentence.
+unk_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing an out-of-vocabulary token.
+sep_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token separating two different sentences in the same input (used by BERT for instance).
+pad_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token used to make arrays of tokens the same size for batching purpose. Will then be ignored by
+attention mechanisms or loss computation.
+cls_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the class of the input (used by BERT for instance).
+mask_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing a masked token (used by masked-language modeling pretraining objectives, like
+BERT). Will be associated to
+self.mask_token
+and
+self.mask_token_id
+.
+extra_special_tokens
+(list of
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A list of extra model-specific special tokens. Add them here to ensure they are skipped when decoding with
+skip_special_tokens
+is set to True. If they are not part of the vocabulary, they will be added at the end
+of the vocabulary.
+split_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the special tokens should be split during the tokenization process. Passing will affect the
+internal state of the tokenizer. The default behavior is to not split special tokens. This means that if
+<s>
+is the
+bos_token
+, then
+tokenizer.tokenize("<s>") = ['<s>
+]. Otherwise, if
+split_special_tokens=True
+, then
+tokenizer.tokenize("<s>")
+will be give
+['<','s', '>']
+.
+Base class for all slow tokenizers.
+Inherits from
+PreTrainedTokenizerBase
+.
+Handle all the shared methods for tokenization and special tokens as well as methods downloading/caching/loading
+pretrained tokenizers as well as adding tokens to the vocabulary.
+This class also contain the added tokens in a unified way on top of all tokenizers so we don’t have to handle the
+specific vocabulary augmentation methods of the various underlying dictionary structures (BPE, sentencepiece…).
+Class attributes (overridden by derived classes)
+vocab_files_names
+(
+dict[str, str]
+) — A dictionary with, as keys, the
+__init__
+keyword name of each
+vocabulary file required by the model, and as associated values, the filename for saving the associated file
+(string).
+pretrained_vocab_files_map
+(
+dict[str, dict[str, str]]
+) — A dictionary of dictionaries, with the
+high-level keys being the
+__init__
+keyword name of each vocabulary file required by the model, the
+low-level being the
+short-cut-names
+of the pretrained models with, as associated values, the
+url
+to the
+associated pretrained vocabulary file.
+model_input_names
+(
+list[str]
+) — A list of inputs expected in the forward pass of the model.
+padding_side
+(
+str
+) — The default value for the side on which the model should have padding applied.
+Should be
+'right'
+or
+'left'
+.
+truncation_side
+(
+str
+) — The default value for the side on which the model should have truncation
+applied. Should be
+'right'
+or
+'left'
+.
+__call__
+<
+source
+>
+(
+text
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+text_pair
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+text_target
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+text_pair_target
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+add_special_tokens
+: bool = True
+padding
+: bool | str | PaddingStrategy = False
+truncation
+: bool | str | TruncationStrategy | None = None
+max_length
+: int | None = None
+stride
+: int = 0
+is_split_into_words
+: bool = False
+pad_to_multiple_of
+: int | None = None
+padding_side
+: str | None = None
+return_tensors
+: str | TensorType | None = None
+return_token_type_ids
+: bool | None = None
+return_attention_mask
+: bool | None = None
+return_overflowing_tokens
+: bool = False
+return_special_tokens_mask
+: bool = False
+return_offsets_mapping
+: bool = False
+return_length
+: bool = False
+verbose
+: bool = True
+tokenizer_kwargs
+: dict[str, Any] | None = None
+**kwargs
+)
+→
+BatchEncoding
+Parameters
+text
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded. Each sequence can be a string or a list of strings
+(pretokenized string). If the sequences are provided as list of strings (pretokenized), you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+text_pair
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded. Each sequence can be a string or a list of strings
+(pretokenized string). If the sequences are provided as list of strings (pretokenized), you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+text_target
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded as target texts. Each sequence can be a string or a
+list of strings (pretokenized string). If the sequences are provided as list of strings (pretokenized),
+you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+text_pair_target
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded as target texts. Each sequence can be a string or a
+list of strings (pretokenized string). If the sequences are provided as list of strings (pretokenized),
+you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+tokenizer_kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Additional kwargs to pass to the tokenizer. These will be merged with the explicit parameters and
+other kwargs, with explicit parameters taking precedence.
+add_special_tokens
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+Whether or not to add special tokens when encoding the sequences. This will use the underlying
+PretrainedTokenizerBase.build_inputs_with_special_tokens
+function, which defines which tokens are
+automatically added to the input ids. This is useful if you want to add
+bos
+or
+eos
+tokens
+automatically.
+padding
+(
+bool
+,
+str
+or
+PaddingStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls padding. Accepts the following values:
+True
+or
+'longest'
+: Pad to the longest sequence in the batch (or no padding if only a single
+sequence is provided).
+'max_length'
+: Pad to a maximum length specified with the argument
+max_length
+or to the maximum
+acceptable input length for the model if that argument is not provided.
+False
+or
+'do_not_pad'
+(default): No padding (i.e., can output a batch with sequences of different
+lengths).
+truncation
+(
+bool
+,
+str
+or
+TruncationStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls truncation. Accepts the following values:
+True
+or
+'longest_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or
+to the maximum acceptable input length for the model if that argument is not provided. This will
+truncate token by token, removing a token from the longest sequence in the pair if a pair of
+sequences (or a batch of pairs) is provided.
+'only_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the first sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+'only_second'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the second sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+False
+or
+'do_not_truncate'
+(default): No truncation (i.e., can output batch with sequence lengths
+greater than the model maximum admissible input size).
+max_length
+(
+int
+,
+optional
+) —
+Controls the maximum length to use by one of the truncation/padding parameters.
+If left unset or set to
+None
+, this will use the predefined model maximum length if a maximum length
+is required by one of the truncation/padding parameters. If the model has no specific maximum input
+length (like XLNet) truncation/padding to a maximum length will be deactivated.
+stride
+(
+int
+,
+optional
+, defaults to 0) —
+If set to a number along with
+max_length
+, the overflowing tokens returned when
+return_overflowing_tokens=True
+will contain some tokens from the end of the truncated sequence
+returned to provide some overlap between truncated and overflowing sequences. The value of this
+argument defines the number of overlapping tokens.
+is_split_into_words
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the input is already pre-tokenized (e.g., split into words). If set to
+True
+, the
+tokenizer assumes the input is already split into words (for instance, by splitting it on whitespace)
+which it will tokenize. This is useful for NER or token classification.
+pad_to_multiple_of
+(
+int
+,
+optional
+) —
+If set will pad the sequence to a multiple of the provided value. Requires
+padding
+to be activated.
+This is especially useful to enable the use of Tensor Cores on NVIDIA hardware with compute capability
+>= 7.5
+(Volta).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+return_tensors
+(
+str
+or
+TensorType
+,
+optional
+) —
+If set, will return tensors instead of list of python integers. Acceptable values are:
+'pt'
+: Return PyTorch
+torch.Tensor
+objects.
+'np'
+: Return Numpy
+np.ndarray
+objects.
+return_token_type_ids
+(
+bool
+,
+optional
+) —
+Whether to return token type IDs. If left to the default, will return the token type IDs according to
+the specific tokenizer’s default, defined by the
+return_outputs
+attribute.
+What are token type IDs?
+return_attention_mask
+(
+bool
+,
+optional
+) —
+Whether to return the attention mask. If left to the default, will return the attention mask according
+to the specific tokenizer’s default, defined by the
+return_outputs
+attribute.
+What are attention masks?
+return_overflowing_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return overflowing token sequences. If a pair of sequences of input ids (or a batch
+of pairs) is provided with
+truncation_strategy = longest_first
+or
+True
+, an error is raised instead
+of returning overflowing tokens.
+return_special_tokens_mask
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return special tokens mask information.
+return_offsets_mapping
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return
+(char_start, char_end)
+for each token.
+This is only available on fast tokenizers inheriting from
+PreTrainedTokenizerFast
+, if using
+Python’s tokenizer, this method will raise
+NotImplementedError
+.
+return_length
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return the lengths of the encoded inputs.
+verbose
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+Whether or not to print more information and warnings.
+*
+*kwargs
+— passed to the
+self.tokenize()
+method
+Returns
+BatchEncoding
+A
+BatchEncoding
+with the following fields:
+input_ids
+— List of token ids to be fed to a model.
+What are input IDs?
+token_type_ids
+— List of token type ids to be fed to a model (when
+return_token_type_ids=True
+or
+if
+“token_type_ids”
+is in
+self.model_input_names
+).
+What are token type IDs?
+attention_mask
+— List of indices specifying which tokens should be attended to by the model (when
+return_attention_mask=True
+or if
+“attention_mask”
+is in
+self.model_input_names
+).
+What are attention masks?
+overflowing_tokens
+— List of overflowing tokens sequences (when a
+max_length
+is specified and
+return_overflowing_tokens=True
+).
+num_truncated_tokens
+— Number of tokens truncated (when a
+max_length
+is specified and
+return_overflowing_tokens=True
+).
+special_tokens_mask
+— List of 0s and 1s, with 1 specifying added special tokens and 0 specifying
+regular sequence tokens (when
+add_special_tokens=True
+and
+return_special_tokens_mask=True
+).
+length
+— The length of the inputs (when
+return_length=True
+)
+Main method to tokenize and prepare for the model one or several sequence(s) or one or several pair(s) of
+sequences.
+add_tokens
+<
+source
+>
+(
+new_tokens
+: str | AddedToken | Sequence[str | AddedToken]
+special_tokens
+: bool = False
+)
+→
+int
+Parameters
+new_tokens
+(
+str
+,
+tokenizers.AddedToken
+or a sequence of
+str
+or
+tokenizers.AddedToken
+) —
+Tokens are only added if they are not already in the vocabulary.
+tokenizers.AddedToken
+wraps a string
+token to let you personalize its behavior: whether this token should only match against a single word,
+whether this token should strip all potential whitespaces on the left side, whether this token should
+strip all potential whitespaces on the right side, etc.
+special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Specifies if the token is special. This mostly changes the normalization behavior
+See details for
+tokenizers.AddedToken
+in HuggingFace tokenizers library.
+Returns
+int
+Number of tokens added to the vocabulary.
+#TODO remove this from here! PreTrainedTokenizerBase should be agnostic of AddedToken.
+Add a list of new tokens. If the new tokens are not in the vocabulary, they are added to the end. Added tokens and
+tokens from the vocabulary of the tokenization algorithm are therefore not treated in the same way.
+Fast tokenizers with a
+Metaspace
+pre-tokenizer using
+prepend_scheme="always"
+(e.g. NLLB) prepend
+"▁"
+to the
+text that follows an added token. After
+tokenizer.add_tokens(["abcd"])
+,
+"abcdgym"
+is tokenized as
+["abcd", "▁gym"]
+and decodes to
+"abcd gym"
+. If added tokens can appear inside words, switch the pre-tokenizer
+to
+prepend_scheme="first"
+so only the start of the input is prefixed:
+Copied
+from
+tokenizers
+import
+pre_tokenizers
+
+pre_tokenizer = tokenizer.backend_tokenizer.pre_tokenizer
+tokenizer.backend_tokenizer.pre_tokenizer = pre_tokenizers.Metaspace(
+    replacement=pre_tokenizer.replacement, prepend_scheme=
+"first"
+, split=pre_tokenizer.split
+)
+Examples:
+Copied
+# Let's see how to increase the vocabulary of Bert model and tokenizer
+tokenizer = BertTokenizerFast.from_pretrained(
+"google-bert/bert-base-uncased"
+)
+model = BertModel.from_pretrained(
+"google-bert/bert-base-uncased"
+)
+
+num_added_toks = tokenizer.add_tokens([
+"new_tok1"
+,
+"my_new-tok2"
+])
+print
+(
+"We have added"
+, num_added_toks,
+"tokens"
+)
+# Notice: resize_token_embeddings expect to receive the full size of the new vocabulary, i.e., the length of the tokenizer.
+model.resize_token_embeddings(
+len
+(tokenizer))
+add_special_tokens
+<
+source
+>
+(
+special_tokens_dict
+: dict[str, str | AddedToken | Sequence[str | AddedToken]]
+replace_extra_special_tokens
+= True
+)
+→
+int
+Parameters
+special_tokens_dict
+(dictionary
+str
+to
+str
+,
+tokenizers.AddedToken
+, or
+Sequence[Union[str, AddedToken]]
+) —
+Keys should be in the list of predefined special attributes: [
+bos_token
+,
+eos_token
+,
+unk_token
+,
+sep_token
+,
+pad_token
+,
+cls_token
+,
+mask_token
+,
+extra_special_tokens
+].
+Tokens are only added if they are not already in the vocabulary (tested by checking if the tokenizer
+assign the index of the
+unk_token
+to them).
+replace_extra_special_tokens
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+If
+True
+, the existing list of extra special tokens will be replaced by the list provided in
+special_tokens_dict
+. Otherwise,
+extra_special_tokens
+will be extended. In the former
+case, the tokens will NOT be removed from the tokenizer’s full vocabulary - they are only being flagged
+as non-special tokens. Remember, this only affects which tokens are skipped during decoding, not the
+added_tokens_encoder
+and
+added_tokens_decoder
+. This means that the previous
+extra_special_tokens
+are still added tokens, and will not be split by the model.
+Returns
+int
+Number of tokens added to the vocabulary.
+Add a dictionary of special tokens (eos, pad, cls, etc.) to the encoder and link them to class attributes. If
+special tokens are NOT in the vocabulary, they are added to it (indexed starting from the last index of the
+current vocabulary).
+When adding new tokens to the vocabulary, you should make sure to also resize the token embedding matrix of the
+model so that its embedding matrix matches the tokenizer.
+In order to do that, please use the
+resize_token_embeddings()
+method.
+Using
+add_special_tokens
+will ensure your special tokens can be used in several ways:
+Special tokens can be skipped when decoding using
+skip_special_tokens = True
+.
+Special tokens are carefully handled by the tokenizer (they are never split), similar to
+AddedTokens
+.
+You can easily refer to special tokens using tokenizer class attributes like
+tokenizer.cls_token
+. This
+makes it easy to develop model-agnostic training and fine-tuning scripts.
+When possible, special tokens are already registered for provided pretrained models (for instance
+BertTokenizer
+cls_token
+is already registered to be
+'[CLS]'
+and XLM’s one is also registered to be
+'</s>'
+).
+Examples:
+Copied
+# Let's see how to add a new classification token to GPT-2
+tokenizer = GPT2Tokenizer.from_pretrained(
+"openai-community/gpt2"
+)
+model = GPT2Model.from_pretrained(
+"openai-community/gpt2"
+)
+
+special_tokens_dict = {
+"cls_token"
+:
+"<CLS>"
+}
+
+num_added_toks = tokenizer.add_special_tokens(special_tokens_dict)
+print
+(
+"We have added"
+, num_added_toks,
+"tokens"
+)
+# Notice: resize_token_embeddings expect to receive the full size of the new vocabulary, i.e., the length of the tokenizer.
+model.resize_token_embeddings(
+len
+(tokenizer))
+assert
+tokenizer.cls_token ==
+"<CLS>"
+apply_chat_template
+<
+source
+>
+(
+conversation
+: list[dict[str, str]] | list[list[dict[str, str]]]
+tools
+: list[dict | Callable] | None = None
+documents
+: list[dict[str, str]] | None = None
+chat_template
+: str | None = None
+add_generation_prompt
+: bool = False
+continue_final_message
+: bool | str = False
+tokenize
+: bool = True
+sanitize_control_tokens
+: bool = False
+padding
+: bool | str | PaddingStrategy = False
+truncation
+: bool = False
+max_length
+: int | None = None
+return_tensors
+: str | TensorType | None = None
+return_dict
+: bool = True
+return_assistant_tokens_mask
+: bool = False
+tokenizer_kwargs
+: dict[str, Any] | None = None
+**kwargs
+)
+→
+Union[list[int], Dict]
+Parameters
+conversation
+(Union[list[dict[str, str]], list[list[dict[str, str]]]]) — A list of dicts
+with “role” and “content” keys, representing the chat history so far.
+tools
+(
+list[Union[Dict, Callable]]
+,
+optional
+) —
+A list of tools (callable functions) that will be accessible to the model. If the template does not
+support function calling, this argument will have no effect. Each tool should be passed as a JSON Schema,
+giving the name, description and argument types for the tool. See our
+tool use guide
+for more information.
+documents
+(
+list[dict[str, str]]
+,
+optional
+) —
+A list of dicts representing documents that will be accessible to the model if it is performing RAG
+(retrieval-augmented generation). If the template does not support RAG, this argument will have no
+effect. We recommend that each document should be a dict containing “title” and “text” keys.
+chat_template
+(
+str
+,
+optional
+) —
+A Jinja template to use for this conversion. It is usually not necessary to pass anything to this
+argument, as the model’s template will be used by default.
+add_generation_prompt
+(bool,
+optional
+) —
+If this is set, a prompt with the token(s) that indicate
+the start of an assistant message will be appended to the formatted output. This is useful when you want to generate a response from the model.
+Note that this argument will be passed to the chat template, and so it must be supported in the
+template for this argument to have any effect.
+continue_final_message
+(bool or str,
+optional
+) —
+If this is set, the chat will be formatted so that the final
+message in the chat is open-ended, without any EOS tokens. The model will continue this message
+rather than starting a new one. This allows you to “prefill” part of
+the model’s response for it. If a string is passed, it will be used as the key for the field to continue
+(e.g. “reasoning_content”). Cannot be used at the same time as
+add_generation_prompt
+.
+tokenize
+(
+bool
+, defaults to
+True
+) —
+Whether to tokenize the output. If
+False
+, the output will be a string.
+sanitize_control_tokens
+(
+bool
+, defaults to
+False
+) —
+If set, control tokens that appear in messages, tools, documents or the template variables passed as
+**kwargs
+are encoded as ordinary text, so only the control tokens written by the chat template itself
+are encoded as tokens. Control tokens are
+the tokenizer’s special tokens, plus the added tokens in
+tokenizer.chat_control_tokens
+. If that
+variable is not set, control tokens are inferred from the added tokens that appear in the chat
+template’s text and string literals. Only whole control tokens are sanitized, so if the template joins
+strings from the input into control tokens (like
+'<|' + message['role'] + '|>'
+), those strings must
+be validated separately. Dict keys aren’t sanitized either.
+padding
+(
+bool
+,
+str
+or
+PaddingStrategy
+,
+optional
+, defaults to
+False
+) —
+Select a strategy to pad the returned sequences (according to the model’s padding side and padding
+index) among:
+True
+or
+'longest'
+: Pad to the longest sequence in the batch (or no padding if only a single
+sequence if provided).
+'max_length'
+: Pad to a maximum length specified with the argument
+max_length
+or to the maximum
+acceptable input length for the model if that argument is not provided.
+False
+or
+'do_not_pad'
+(default): No padding (i.e., can output a batch with sequences of different
+lengths).
+truncation
+(
+bool
+, defaults to
+False
+) —
+Whether to truncate sequences at the maximum length. Has no effect if tokenize is
+False
+.
+max_length
+(
+int
+,
+optional
+) —
+Maximum length (in tokens) to use for padding or truncation. Has no effect if tokenize is
+False
+. If
+not specified, the tokenizer’s
+max_length
+attribute will be used as a default.
+return_tensors
+(
+str
+or
+TensorType
+,
+optional
+) —
+If set, will return tensors of a particular framework. Has no effect if tokenize is
+False
+. Acceptable
+values are:
+'pt'
+: Return PyTorch
+torch.Tensor
+objects.
+'np'
+: Return NumPy
+np.ndarray
+objects.
+return_dict
+(
+bool
+, defaults to
+True
+) —
+Whether to return a dictionary with named outputs. Has no effect if tokenize is
+False
+.
+tokenizer_kwargs
+(
+dict[str -- Any]
+,
+optional
+): Additional kwargs to pass to the tokenizer.
+return_assistant_tokens_mask
+(
+bool
+, defaults to
+False
+) —
+Whether to return a mask of the assistant generated tokens. For tokens generated by the assistant,
+the mask will contain 1. For user and system tokens, the mask will contain 0.
+This functionality is only available for chat templates that support it via the
+{% generation %}
+keyword.
+*
+*kwargs
+— Additional kwargs to pass to the template renderer. Will be accessible by the chat template.
+Returns
+Union[list[int], Dict]
+A list of token ids representing the tokenized chat so far, including control tokens. This
+output is ready to pass to the model, either directly or via methods like
+generate()
+. If
+return_dict
+is
+set, will return a dict of tokenizer outputs instead.
+Converts a list of dictionaries with
+"role"
+and
+"content"
+keys to a list of token
+ids. This method is intended for use with chat models, and will read the tokenizer’s chat_template attribute to
+determine the format and control tokens to use when converting.
+batch_decode
+<
+source
+>
+(
+sequences
+: list[int] | list[list[int]] | np.ndarray | torch.Tensor
+skip_special_tokens
+: bool = False
+clean_up_tokenization_spaces
+: bool | None = None
+**kwargs
+)
+→
+list[str]
+Parameters
+sequences
+(
+Union[list[int], list[list[int]], np.ndarray, torch.Tensor]
+) —
+List of tokenized input ids. Can be obtained using the
+__call__
+method.
+skip_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to remove special tokens in the decoding.
+clean_up_tokenization_spaces
+(
+bool
+,
+optional
+) —
+Whether or not to clean up the tokenization spaces. If
+None
+, will default to
+self.clean_up_tokenization_spaces
+.
+kwargs
+(additional keyword arguments,
+optional
+) —
+Will be passed to the underlying model specific decode method.
+Returns
+list[str]
+The list of decoded sentences.
+Convert a list of lists of token ids into a list of strings by calling decode.
+This method is provided for backwards compatibility. The
+decode
+method now handles batched input natively,
+so you can use
+decode
+directly instead of
+batch_decode
+.
+decode
+<
+source
+>
+(
+token_ids
+: int | list[int] | list[list[int]] | np.ndarray | torch.Tensor
+skip_special_tokens
+: bool = False
+**kwargs
+)
+→
+Union[str, list[str]]
+Parameters
+token_ids
+(
+Union[int, list[int], list[list[int]], np.ndarray, torch.Tensor]
+) —
+A single sequence or a batch (list of sequences) of tokenized input ids. Can be obtained using the
+__call__
+method.
+skip_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to remove special tokens in the decoding.
+kwargs
+(additional keyword arguments,
+optional
+) —
+Will be passed to the underlying model specific decode method.
+Returns
+Union[str, list[str]]
+The decoded string for a single sequence, or a list of decoded strings for a
+batch of sequences.
+Converts a sequence of ids into a string, or a list of sequences into a list of strings,
+using the tokenizer and vocabulary with options to remove special tokens and clean up
+tokenization spaces.
+Similar to doing
+self.convert_tokens_to_string(self.convert_ids_to_tokens(token_ids))
+.
+encode
+<
+source
+>
+(
+text
+: TextInput | PreTokenizedInput | EncodedInput
+text_pair
+: TextInput | PreTokenizedInput | EncodedInput | None = None
+add_special_tokens
+: bool = True
+padding
+: bool | str | PaddingStrategy = False
+truncation
+: bool | str | TruncationStrategy | None = None
+max_length
+: int | None = None
+stride
+: int = 0
+padding_side
+: str | None = None
+return_tensors
+: str | TensorType | None = None
+**kwargs
+)
+→
+list[int]
+,
+torch.Tensor
+, or
+np.ndarray
+Parameters
+text
+(
+str
+,
+list[str]
+or
+list[int]
+) —
+The first sequence to be encoded. This can be a string, a list of strings (tokenized string using the
+tokenize
+method) or a list of integers (tokenized string ids using the
+convert_tokens_to_ids
+method).
+text_pair
+(
+str
+,
+list[str]
+or
+list[int]
+,
+optional
+) —
+Optional second sequence to be encoded. This can be a string, a list of strings (tokenized string using
+the
+tokenize
+method) or a list of integers (tokenized string ids using the
+convert_tokens_to_ids
+method).
+add_special_tokens
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+Whether or not to add special tokens when encoding the sequences. This will use the underlying
+PretrainedTokenizerBase.build_inputs_with_special_tokens
+function, which defines which tokens are
+automatically added to the input ids. This is useful if you want to add
+bos
+or
+eos
+tokens
+automatically.
+padding
+(
+bool
+,
+str
+or
+PaddingStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls padding. Accepts the following values:
+True
+or
+'longest'
+: Pad to the longest sequence in the batch (or no padding if only a single
+sequence is provided).
+'max_length'
+: Pad to a maximum length specified with the argument
+max_length
+or to the maximum
+acceptable input length for the model if that argument is not provided.
+False
+or
+'do_not_pad'
+(default): No padding (i.e., can output a batch with sequences of different
+lengths).
+truncation
+(
+bool
+,
+str
+or
+TruncationStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls truncation. Accepts the following values:
+True
+or
+'longest_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or
+to the maximum acceptable input length for the model if that argument is not provided. This will
+truncate token by token, removing a token from the longest sequence in the pair if a pair of
+sequences (or a batch of pairs) is provided.
+'only_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the first sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+'only_second'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the second sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+False
+or
+'do_not_truncate'
+(default): No truncation (i.e., can output batch with sequence lengths
+greater than the model maximum admissible input size).
+max_length
+(
+int
+,
+optional
+) —
+Controls the maximum length to use by one of the truncation/padding parameters.
+If left unset or set to
+None
+, this will use the predefined model maximum length if a maximum length
+is required by one of the truncation/padding parameters. If the model has no specific maximum input
+length (like XLNet) truncation/padding to a maximum length will be deactivated.
+stride
+(
+int
+,
+optional
+, defaults to 0) —
+If set to a number along with
+max_length
+, the overflowing tokens returned when
+return_overflowing_tokens=True
+will contain some tokens from the end of the truncated sequence
+returned to provide some overlap between truncated and overflowing sequences. The value of this
+argument defines the number of overlapping tokens.
+is_split_into_words
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the input is already pre-tokenized (e.g., split into words). If set to
+True
+, the
+tokenizer assumes the input is already split into words (for instance, by splitting it on whitespace)
+which it will tokenize. This is useful for NER or token classification.
+pad_to_multiple_of
+(
+int
+,
+optional
+) —
+If set will pad the sequence to a multiple of the provided value. Requires
+padding
+to be activated.
+This is especially useful to enable the use of Tensor Cores on NVIDIA hardware with compute capability
+>= 7.5
+(Volta).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+return_tensors
+(
+str
+or
+TensorType
+,
+optional
+) —
+If set, will return tensors instead of list of python integers. Acceptable values are:
+'pt'
+: Return PyTorch
+torch.Tensor
+objects.
+'np'
+: Return Numpy
+np.ndarray
+objects.
+*
+*kwargs
+— Passed along to the
+.tokenize()
+method.
+Returns
+list[int]
+,
+torch.Tensor
+, or
+np.ndarray
+The tokenized ids of the text.
+Converts a string to a sequence of ids (integer), using the tokenizer and vocabulary.
+Same as doing
+self.convert_tokens_to_ids(self.tokenize(text))
+.
+push_to_hub
+<
+source
+>
+(
+repo_id
+: str
+commit_message
+: str | None = None
+commit_description
+: str | None = None
+private
+: bool | None = None
+token
+: bool | str | None = None
+revision
+: str | None = None
+create_pr
+: bool = False
+max_shard_size
+: int | str | None = '50GB'
+tags
+: list[str] | None = None
+)
+Parameters
+repo_id
+(
+str
+) —
+The name of the repository you want to push your tokenizer to. It should contain your organization name
+when pushing to a given organization.
+commit_message
+(
+str
+,
+optional
+) —
+Message to commit while pushing. Will default to
+"Upload tokenizer"
+.
+commit_description
+(
+str
+,
+optional
+) —
+The description of the commit that will be created
+private
+(
+bool
+,
+optional
+) —
+Whether to make the repo private. If
+None
+(default), the repo will be public unless the organization’s default is private. This value is ignored if the repo already exists.
+token
+(
+bool
+or
+str
+,
+optional
+) —
+The token to use as HTTP bearer authorization for remote files. If
+True
+(default), will use the token generated
+when running
+hf auth login
+(stored in
+~/.huggingface
+).
+revision
+(
+str
+,
+optional
+) —
+Branch to push the uploaded files to.
+create_pr
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to create a PR with the uploaded files or directly commit.
+max_shard_size
+(
+int
+or
+str
+,
+optional
+, defaults to
+"50GB"
+) —
+Only applicable for models. The maximum size for a checkpoint before being sharded. Checkpoints shard
+will then be each of size lower than this size. If expressed as a string, needs to be digits followed
+by a unit (like
+"5MB"
+).
+tags
+(
+list[str]
+,
+optional
+) —
+List of tags to push on the Hub.
+Upload the tokenizer files to the 🤗 Model Hub.
+Examples:
+Copied
+from
+transformers
+import
+AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(
+"google-bert/bert-base-cased"
+)
+# Push the tokenizer to your namespace with the name "my-finetuned-bert".
+tokenizer.push_to_hub(
+"my-finetuned-bert"
+)
+# Push the tokenizer to an organization with the name "my-finetuned-bert".
+tokenizer.push_to_hub(
+"huggingface/my-finetuned-bert"
+)
+build_inputs_with_special_tokens
+<
+source
+>
+(
+token_ids_0
+: list[int]
+token_ids_1
+: list[int] | None = None
+)
+→
+list[int]
+Parameters
+token_ids_0
+(
+list[int]
+) —
+List of IDs to which the special tokens will be added.
+token_ids_1
+(
+list[int]
+,
+optional
+) —
+Optional second list of IDs for sequence pairs.
+Returns
+list[int]
+List of input IDs with the appropriate special tokens.
+Build model inputs from a sequence or a pair of sequences by adding special tokens.
+This method dynamically builds inputs based on the tokenizer’s
+special_tokens_pattern
+:
+"none"
+: No special tokens
+"cls_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] seq1 [SEP]
+"eos"
+: seq0 [EOS] or seq0 [EOS] seq1 [EOS]
+"bos"
+: [BOS] seq0 or [BOS] seq0 [BOS] seq1
+"bos_eos"
+: [BOS] seq0 [EOS] or [BOS] seq0 [EOS] seq1 [EOS]
+"cls_double_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] [SEP] seq1 [SEP]
+"prefix_suffix"
+:
+<prefix_tokens> seq0 [seq1] <suffix_tokens>
+(custom prefix/suffix stored on the tokenizer)
+create_token_type_ids_from_sequences
+<
+source
+>
+(
+token_ids_0
+: list[int]
+token_ids_1
+: list[int] | None = None
+)
+→
+list[int]
+Parameters
+token_ids_0
+(
+list[int]
+) —
+List of IDs.
+token_ids_1
+(
+list[int]
+,
+optional
+) —
+Optional second list of IDs for sequence pairs.
+Returns
+list[int]
+Token type IDs according to the configured pattern.
+Create a mask from the two sequences passed to be used in a sequence-pair classification task.
+This method dynamically builds the token type IDs based on the tokenizer’s configuration attributes:
+token_type_ids_pattern
+: Pattern to use (“all_zeros” or “bert_style”)
+token_type_ids_include_special_tokens
+: Whether to account for special tokens in length calculation
+Examples:
+Copied
+# All zeros pattern (default, used by RoBERTa, BART, etc.)
+tokenizer.token_type_ids_pattern =
+"all_zeros"
+# Returns: [0, 0, 0, ...] for both sequences
+# BERT-style pattern (first sequence gets 0s, second gets 1s)
+tokenizer.token_type_ids_pattern =
+"bert_style"
+# Returns: [0, 0, 0, ..., 1, 1, 1, ...] for sequence pairs
+get_added_vocab
+<
+source
+>
+(
+)
+→
+dict[str, int]
+Returns
+dict[str, int]
+The added tokens.
+Returns the added tokens in the vocabulary as a dictionary of token to index. Results might be different from
+the fast call because for now we always add the tokens even if they are already in the vocabulary. This is
+something we should change.
+get_special_tokens_mask
+<
+source
+>
+(
+token_ids_0
+: list
+token_ids_1
+: list | None = None
+already_has_special_tokens
+: bool = False
+)
+→
+A list of integers in the range [0, 1]
+Parameters
+token_ids_0
+(
+list[int]
+) —
+List of ids of the first sequence.
+token_ids_1
+(
+list[int]
+,
+optional
+) —
+List of ids of the second sequence.
+already_has_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the token list is already formatted with special tokens for the model.
+Returns
+A list of integers in the range [0, 1]
+1 for a special token, 0 for a sequence token.
+Retrieves sequence ids from a token list that has no special tokens added. This method is called when adding
+special tokens using the tokenizer
+prepare_for_model
+or
+encode_plus
+methods.
+This method dynamically builds the special tokens mask based on the tokenizer’s
+special_tokens_pattern
+:
+"none"
+: No special tokens (default, returns all 0s)
+"cls_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] seq1 [SEP]
+"eos"
+: seq0 [EOS] or seq0 [EOS] seq1 [EOS]
+"bos"
+: [BOS] seq0 or [BOS] seq0 [BOS] seq1
+"bos_eos"
+: [BOS] seq0 [EOS] or [BOS] seq0 [EOS] seq1 [EOS]
+"cls_double_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] [SEP] seq1 [SEP]
+"prefix_suffix"
+:
+<prefix_tokens> seq0 [seq1] <suffix_tokens>
+num_special_tokens_to_add
+<
+source
+>
+(
+pair
+: bool = False
+)
+→
+int
+Parameters
+pair
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether the number of added tokens should be computed in the case of a sequence pair or a single
+sequence.
+Returns
+int
+Number of special tokens added to sequences.
+Returns the number of added tokens when encoding a sequence with special tokens.
+This encodes a dummy input and checks the number of added tokens, and is therefore not efficient. Do not put
+this inside your training loop.
+prepare_for_model
+<
+source
+>
+(
+ids
+: list[int]
+pair_ids
+: list[int] | None = None
+add_special_tokens
+: bool = True
+padding
+: bool | str | transformers.utils.generic.PaddingStrategy = False
+truncation
+: bool | str | transformers.tokenization_utils_base.TruncationStrategy = False
+max_length
+: int | None = None
+stride
+: int = 0
+pad_to_multiple_of
+: int | None = None
+padding_side
+: str | None = None
+return_tensors
+: str | transformers.utils.generic.TensorType | None = None
+return_token_type_ids
+: bool | None = None
+return_attention_mask
+: bool | None = None
+return_overflowing_tokens
+: bool = False
+return_special_tokens_mask
+: bool = False
+return_length
+: bool = False
+verbose
+: bool = True
+prepend_batch_axis
+: bool = False
+**kwargs
+)
+Parameters
+ids
+— Tokenized input ids of the first sequence.
+pair_ids
+— Tokenized input ids of the second sequence (optional).
+Prepares a sequence of input ids so it can be used by the model. Adds special tokens, truncates, and pads.
+prepare_for_tokenization
+<
+source
+>
+(
+text
+: str
+is_split_into_words
+: bool = False
+**kwargs
+)
+→
+tuple[str, dict[str, Any]]
+Parameters
+text
+(
+str
+) —
+The text to prepare.
+is_split_into_words
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the input is already pre-tokenized (e.g., split into words). If set to
+True
+, the
+tokenizer assumes the input is already split into words (for instance, by splitting it on whitespace)
+which it will tokenize. This is useful for NER or token classification.
+kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Keyword arguments to use for the tokenization.
+Returns
+tuple[str, dict[str, Any]]
+The prepared text and the unused kwargs.
+Performs any necessary transformations before tokenization.
+This method should pop the arguments from kwargs and return the remaining
+kwargs
+as well. We test the
+kwargs
+at the end of the encoding process to be sure all the arguments have been used.
+save_vocabulary
+<
+source
+>
+(
+save_directory
+: str
+filename_prefix
+: str | None = None
+)
+→
+tuple[str, ...]
+Parameters
+save_directory
+(
+str
+) —
+The directory in which to save the vocabulary.
+filename_prefix
+(
+str
+,
+optional
+) —
+An optional prefix to add to the named of the saved files.
+Returns
+tuple[str, ...]
+Paths to the files saved, or empty tuple if no files saved.
+Default implementation for common vocabulary saving patterns.
+Saves self.encoder/self.vocab as JSON, optionally with self.bpe_ranks as merges.
+Returns empty tuple if no vocabulary exists.
+Override this method if your tokenizer needs custom saving logic (e.g., SentencePiece models,
+multiple vocabulary files, or special file formats).
+tokenize
+<
+source
+>
+(
+text
+: str
+**kwargs
+)
+Parameters
+text
+— The sequence to be encoded.
+*
+*kwargs
+— Passed along to the model-specific
+prepare_for_tokenization
+preprocessing method.
+Converts a string into a sequence of tokens, using the tokenizer.
+truncate_sequences
+<
+source
+>
+(
+ids
+: list[int]
+pair_ids
+: list[int] | None = None
+num_tokens_to_remove
+: int = 0
+truncation_strategy
+: str | transformers.tokenization_utils_base.TruncationStrategy = 'longest_first'
+stride
+: int = 0
+)
+Truncates sequences according to the specified strategy.
+PreTrainedTokenizerFast
+The
+PreTrainedTokenizerFast
+depends on the
+tokenizers
+library. The tokenizers obtained from the 🤗 tokenizers library can be
+loaded very simply into 🤗 transformers. Take a look at the
+Using tokenizers from 🤗 tokenizers
+page to understand how this is done.
+class
+transformers.
+TokenizersBackend
+<
+source
+>
+(
+*args
+**kwargs
+)
+Parameters
+model_max_length
+(
+int
+,
+optional
+) —
+The maximum length (in number of tokens) for the inputs to the transformer model. When the tokenizer is
+loaded with
+from_pretrained()
+, this will be set to the
+value stored for the associated model in
+max_model_input_sizes
+(see above). If no value is provided, will
+default to VERY_LARGE_INTEGER (
+int(1e30)
+).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+truncation_side
+(
+str
+,
+optional
+) —
+The side on which the model should have truncation applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+chat_template
+(
+str
+,
+optional
+) —
+A Jinja template string that will be used to format lists of chat messages. See
+https://huggingface.co/docs/transformers/chat_templating
+for a full description.
+model_input_names
+(
+list[string]
+,
+optional
+) —
+The list of inputs accepted by the forward pass of the model (like
+"token_type_ids"
+or
+"attention_mask"
+). Default value is picked from the class attribute of the same name.
+bos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the beginning of a sentence.
+eos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the end of a sentence.
+unk_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing an out-of-vocabulary token.
+sep_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token separating two different sentences in the same input (used by BERT for instance).
+pad_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token used to make arrays of tokens the same size for batching purpose. Will then be ignored by
+attention mechanisms or loss computation.
+cls_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the class of the input (used by BERT for instance).
+mask_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing a masked token (used by masked-language modeling pretraining objectives, like
+BERT). Will be associated to
+self.mask_token
+and
+self.mask_token_id
+.
+extra_special_tokens
+(list of
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A list of extra model-specific special tokens. Add them here to ensure they are skipped when decoding with
+skip_special_tokens
+is set to True. If they are not part of the vocabulary, they will be added at the end
+of the vocabulary.
+split_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the special tokens should be split during the tokenization process. Passing will affect the
+internal state of the tokenizer. The default behavior is to not split special tokens. This means that if
+<s>
+is the
+bos_token
+, then
+tokenizer.tokenize("<s>") = ['<s>
+]. Otherwise, if
+split_special_tokens=True
+, then
+tokenizer.tokenize("<s>")
+will be give
+['<','s', '>']
+.
+tokenizer_object
+(
+tokenizers.Tokenizer
+) —
+A
+tokenizers.Tokenizer
+object from 🤗 tokenizers to instantiate from. See
+Using tokenizers from 🤗
+tokenizers
+for more information.
+tokenizer_file
+(
+str
+) —
+A path to a local JSON file representing a previously serialized
+tokenizers.Tokenizer
+object from 🤗
+tokenizers.
+Base class for all fast tokenizers (wrapping HuggingFace tokenizers library).
+Inherits from
+PreTrainedTokenizerBase
+.
+Handles all the shared methods for tokenization and special tokens, as well as methods for
+downloading/caching/loading pretrained tokenizers, as well as adding tokens to the vocabulary.
+This class also contains the added tokens in a unified way on top of all tokenizers so we don’t have to handle the
+specific vocabulary augmentation methods of the various underlying dictionary structures (BPE, sentencepiece…).
+Class attributes (overridden by derived classes)
+vocab_files_names
+(
+dict[str, str]
+) — A dictionary with, as keys, the
+__init__
+keyword name of each
+vocabulary file required by the model, and as associated values, the filename for saving the associated file
+(string).
+pretrained_vocab_files_map
+(
+dict[str, dict[str, str]]
+) — A dictionary of dictionaries, with the
+high-level keys being the
+__init__
+keyword name of each vocabulary file required by the model, the
+low-level being the
+short-cut-names
+of the pretrained models with, as associated values, the
+url
+to the
+associated pretrained vocabulary file.
+model_input_names
+(
+list[str]
+) — A list of inputs expected in the forward pass of the model.
+padding_side
+(
+str
+) — The default value for the side on which the model should have padding applied.
+Should be
+'right'
+or
+'left'
+.
+truncation_side
+(
+str
+) — The default value for the side on which the model should have truncation
+applied. Should be
+'right'
+or
+'left'
+.
+__call__
+<
+source
+>
+(
+text
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+text_pair
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+text_target
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+text_pair_target
+: TextInput | PreTokenizedInput | list[TextInput] | list[PreTokenizedInput] | None = None
+add_special_tokens
+: bool = True
+padding
+: bool | str | PaddingStrategy = False
+truncation
+: bool | str | TruncationStrategy | None = None
+max_length
+: int | None = None
+stride
+: int = 0
+is_split_into_words
+: bool = False
+pad_to_multiple_of
+: int | None = None
+padding_side
+: str | None = None
+return_tensors
+: str | TensorType | None = None
+return_token_type_ids
+: bool | None = None
+return_attention_mask
+: bool | None = None
+return_overflowing_tokens
+: bool = False
+return_special_tokens_mask
+: bool = False
+return_offsets_mapping
+: bool = False
+return_length
+: bool = False
+verbose
+: bool = True
+tokenizer_kwargs
+: dict[str, Any] | None = None
+**kwargs
+)
+→
+BatchEncoding
+Parameters
+text
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded. Each sequence can be a string or a list of strings
+(pretokenized string). If the sequences are provided as list of strings (pretokenized), you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+text_pair
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded. Each sequence can be a string or a list of strings
+(pretokenized string). If the sequences are provided as list of strings (pretokenized), you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+text_target
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded as target texts. Each sequence can be a string or a
+list of strings (pretokenized string). If the sequences are provided as list of strings (pretokenized),
+you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+text_pair_target
+(
+str
+,
+list[str]
+,
+list[list[str]]
+,
+optional
+) —
+The sequence or batch of sequences to be encoded as target texts. Each sequence can be a string or a
+list of strings (pretokenized string). If the sequences are provided as list of strings (pretokenized),
+you must set
+is_split_into_words=True
+(to lift the ambiguity with a batch of sequences).
+tokenizer_kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Additional kwargs to pass to the tokenizer. These will be merged with the explicit parameters and
+other kwargs, with explicit parameters taking precedence.
+add_special_tokens
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+Whether or not to add special tokens when encoding the sequences. This will use the underlying
+PretrainedTokenizerBase.build_inputs_with_special_tokens
+function, which defines which tokens are
+automatically added to the input ids. This is useful if you want to add
+bos
+or
+eos
+tokens
+automatically.
+padding
+(
+bool
+,
+str
+or
+PaddingStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls padding. Accepts the following values:
+True
+or
+'longest'
+: Pad to the longest sequence in the batch (or no padding if only a single
+sequence is provided).
+'max_length'
+: Pad to a maximum length specified with the argument
+max_length
+or to the maximum
+acceptable input length for the model if that argument is not provided.
+False
+or
+'do_not_pad'
+(default): No padding (i.e., can output a batch with sequences of different
+lengths).
+truncation
+(
+bool
+,
+str
+or
+TruncationStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls truncation. Accepts the following values:
+True
+or
+'longest_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or
+to the maximum acceptable input length for the model if that argument is not provided. This will
+truncate token by token, removing a token from the longest sequence in the pair if a pair of
+sequences (or a batch of pairs) is provided.
+'only_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the first sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+'only_second'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the second sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+False
+or
+'do_not_truncate'
+(default): No truncation (i.e., can output batch with sequence lengths
+greater than the model maximum admissible input size).
+max_length
+(
+int
+,
+optional
+) —
+Controls the maximum length to use by one of the truncation/padding parameters.
+If left unset or set to
+None
+, this will use the predefined model maximum length if a maximum length
+is required by one of the truncation/padding parameters. If the model has no specific maximum input
+length (like XLNet) truncation/padding to a maximum length will be deactivated.
+stride
+(
+int
+,
+optional
+, defaults to 0) —
+If set to a number along with
+max_length
+, the overflowing tokens returned when
+return_overflowing_tokens=True
+will contain some tokens from the end of the truncated sequence
+returned to provide some overlap between truncated and overflowing sequences. The value of this
+argument defines the number of overlapping tokens.
+is_split_into_words
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the input is already pre-tokenized (e.g., split into words). If set to
+True
+, the
+tokenizer assumes the input is already split into words (for instance, by splitting it on whitespace)
+which it will tokenize. This is useful for NER or token classification.
+pad_to_multiple_of
+(
+int
+,
+optional
+) —
+If set will pad the sequence to a multiple of the provided value. Requires
+padding
+to be activated.
+This is especially useful to enable the use of Tensor Cores on NVIDIA hardware with compute capability
+>= 7.5
+(Volta).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+return_tensors
+(
+str
+or
+TensorType
+,
+optional
+) —
+If set, will return tensors instead of list of python integers. Acceptable values are:
+'pt'
+: Return PyTorch
+torch.Tensor
+objects.
+'np'
+: Return Numpy
+np.ndarray
+objects.
+return_token_type_ids
+(
+bool
+,
+optional
+) —
+Whether to return token type IDs. If left to the default, will return the token type IDs according to
+the specific tokenizer’s default, defined by the
+return_outputs
+attribute.
+What are token type IDs?
+return_attention_mask
+(
+bool
+,
+optional
+) —
+Whether to return the attention mask. If left to the default, will return the attention mask according
+to the specific tokenizer’s default, defined by the
+return_outputs
+attribute.
+What are attention masks?
+return_overflowing_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return overflowing token sequences. If a pair of sequences of input ids (or a batch
+of pairs) is provided with
+truncation_strategy = longest_first
+or
+True
+, an error is raised instead
+of returning overflowing tokens.
+return_special_tokens_mask
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return special tokens mask information.
+return_offsets_mapping
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return
+(char_start, char_end)
+for each token.
+This is only available on fast tokenizers inheriting from
+PreTrainedTokenizerFast
+, if using
+Python’s tokenizer, this method will raise
+NotImplementedError
+.
+return_length
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to return the lengths of the encoded inputs.
+verbose
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+Whether or not to print more information and warnings.
+*
+*kwargs
+— passed to the
+self.tokenize()
+method
+Returns
+BatchEncoding
+A
+BatchEncoding
+with the following fields:
+input_ids
+— List of token ids to be fed to a model.
+What are input IDs?
+token_type_ids
+— List of token type ids to be fed to a model (when
+return_token_type_ids=True
+or
+if
+“token_type_ids”
+is in
+self.model_input_names
+).
+What are token type IDs?
+attention_mask
+— List of indices specifying which tokens should be attended to by the model (when
+return_attention_mask=True
+or if
+“attention_mask”
+is in
+self.model_input_names
+).
+What are attention masks?
+overflowing_tokens
+— List of overflowing tokens sequences (when a
+max_length
+is specified and
+return_overflowing_tokens=True
+).
+num_truncated_tokens
+— Number of tokens truncated (when a
+max_length
+is specified and
+return_overflowing_tokens=True
+).
+special_tokens_mask
+— List of 0s and 1s, with 1 specifying added special tokens and 0 specifying
+regular sequence tokens (when
+add_special_tokens=True
+and
+return_special_tokens_mask=True
+).
+length
+— The length of the inputs (when
+return_length=True
+)
+Main method to tokenize and prepare for the model one or several sequence(s) or one or several pair(s) of
+sequences.
+add_tokens
+<
+source
+>
+(
+new_tokens
+: str | AddedToken | Sequence[str | AddedToken]
+special_tokens
+: bool = False
+)
+→
+int
+Parameters
+new_tokens
+(
+str
+,
+tokenizers.AddedToken
+or a sequence of
+str
+or
+tokenizers.AddedToken
+) —
+Tokens are only added if they are not already in the vocabulary.
+tokenizers.AddedToken
+wraps a string
+token to let you personalize its behavior: whether this token should only match against a single word,
+whether this token should strip all potential whitespaces on the left side, whether this token should
+strip all potential whitespaces on the right side, etc.
+special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Specifies if the token is special. This mostly changes the normalization behavior
+See details for
+tokenizers.AddedToken
+in HuggingFace tokenizers library.
+Returns
+int
+Number of tokens added to the vocabulary.
+#TODO remove this from here! PreTrainedTokenizerBase should be agnostic of AddedToken.
+Add a list of new tokens. If the new tokens are not in the vocabulary, they are added to the end. Added tokens and
+tokens from the vocabulary of the tokenization algorithm are therefore not treated in the same way.
+Fast tokenizers with a
+Metaspace
+pre-tokenizer using
+prepend_scheme="always"
+(e.g. NLLB) prepend
+"▁"
+to the
+text that follows an added token. After
+tokenizer.add_tokens(["abcd"])
+,
+"abcdgym"
+is tokenized as
+["abcd", "▁gym"]
+and decodes to
+"abcd gym"
+. If added tokens can appear inside words, switch the pre-tokenizer
+to
+prepend_scheme="first"
+so only the start of the input is prefixed:
+Copied
+from
+tokenizers
+import
+pre_tokenizers
+
+pre_tokenizer = tokenizer.backend_tokenizer.pre_tokenizer
+tokenizer.backend_tokenizer.pre_tokenizer = pre_tokenizers.Metaspace(
+    replacement=pre_tokenizer.replacement, prepend_scheme=
+"first"
+, split=pre_tokenizer.split
+)
+Examples:
+Copied
+# Let's see how to increase the vocabulary of Bert model and tokenizer
+tokenizer = BertTokenizerFast.from_pretrained(
+"google-bert/bert-base-uncased"
+)
+model = BertModel.from_pretrained(
+"google-bert/bert-base-uncased"
+)
+
+num_added_toks = tokenizer.add_tokens([
+"new_tok1"
+,
+"my_new-tok2"
+])
+print
+(
+"We have added"
+, num_added_toks,
+"tokens"
+)
+# Notice: resize_token_embeddings expect to receive the full size of the new vocabulary, i.e., the length of the tokenizer.
+model.resize_token_embeddings(
+len
+(tokenizer))
+add_special_tokens
+<
+source
+>
+(
+special_tokens_dict
+: dict[str, str | AddedToken | Sequence[str | AddedToken]]
+replace_extra_special_tokens
+= True
+)
+→
+int
+Parameters
+special_tokens_dict
+(dictionary
+str
+to
+str
+,
+tokenizers.AddedToken
+, or
+Sequence[Union[str, AddedToken]]
+) —
+Keys should be in the list of predefined special attributes: [
+bos_token
+,
+eos_token
+,
+unk_token
+,
+sep_token
+,
+pad_token
+,
+cls_token
+,
+mask_token
+,
+extra_special_tokens
+].
+Tokens are only added if they are not already in the vocabulary (tested by checking if the tokenizer
+assign the index of the
+unk_token
+to them).
+replace_extra_special_tokens
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+If
+True
+, the existing list of extra special tokens will be replaced by the list provided in
+special_tokens_dict
+. Otherwise,
+extra_special_tokens
+will be extended. In the former
+case, the tokens will NOT be removed from the tokenizer’s full vocabulary - they are only being flagged
+as non-special tokens. Remember, this only affects which tokens are skipped during decoding, not the
+added_tokens_encoder
+and
+added_tokens_decoder
+. This means that the previous
+extra_special_tokens
+are still added tokens, and will not be split by the model.
+Returns
+int
+Number of tokens added to the vocabulary.
+Add a dictionary of special tokens (eos, pad, cls, etc.) to the encoder and link them to class attributes. If
+special tokens are NOT in the vocabulary, they are added to it (indexed starting from the last index of the
+current vocabulary).
+When adding new tokens to the vocabulary, you should make sure to also resize the token embedding matrix of the
+model so that its embedding matrix matches the tokenizer.
+In order to do that, please use the
+resize_token_embeddings()
+method.
+Using
+add_special_tokens
+will ensure your special tokens can be used in several ways:
+Special tokens can be skipped when decoding using
+skip_special_tokens = True
+.
+Special tokens are carefully handled by the tokenizer (they are never split), similar to
+AddedTokens
+.
+You can easily refer to special tokens using tokenizer class attributes like
+tokenizer.cls_token
+. This
+makes it easy to develop model-agnostic training and fine-tuning scripts.
+When possible, special tokens are already registered for provided pretrained models (for instance
+BertTokenizer
+cls_token
+is already registered to be
+'[CLS]'
+and XLM’s one is also registered to be
+'</s>'
+).
+Examples:
+Copied
+# Let's see how to add a new classification token to GPT-2
+tokenizer = GPT2Tokenizer.from_pretrained(
+"openai-community/gpt2"
+)
+model = GPT2Model.from_pretrained(
+"openai-community/gpt2"
+)
+
+special_tokens_dict = {
+"cls_token"
+:
+"<CLS>"
+}
+
+num_added_toks = tokenizer.add_special_tokens(special_tokens_dict)
+print
+(
+"We have added"
+, num_added_toks,
+"tokens"
+)
+# Notice: resize_token_embeddings expect to receive the full size of the new vocabulary, i.e., the length of the tokenizer.
+model.resize_token_embeddings(
+len
+(tokenizer))
+assert
+tokenizer.cls_token ==
+"<CLS>"
+apply_chat_template
+<
+source
+>
+(
+conversation
+: list[dict[str, str]] | list[list[dict[str, str]]]
+tools
+: list[dict | Callable] | None = None
+documents
+: list[dict[str, str]] | None = None
+chat_template
+: str | None = None
+add_generation_prompt
+: bool = False
+continue_final_message
+: bool | str = False
+tokenize
+: bool = True
+sanitize_control_tokens
+: bool = False
+padding
+: bool | str | PaddingStrategy = False
+truncation
+: bool = False
+max_length
+: int | None = None
+return_tensors
+: str | TensorType | None = None
+return_dict
+: bool = True
+return_assistant_tokens_mask
+: bool = False
+tokenizer_kwargs
+: dict[str, Any] | None = None
+**kwargs
+)
+→
+Union[list[int], Dict]
+Parameters
+conversation
+(Union[list[dict[str, str]], list[list[dict[str, str]]]]) — A list of dicts
+with “role” and “content” keys, representing the chat history so far.
+tools
+(
+list[Union[Dict, Callable]]
+,
+optional
+) —
+A list of tools (callable functions) that will be accessible to the model. If the template does not
+support function calling, this argument will have no effect. Each tool should be passed as a JSON Schema,
+giving the name, description and argument types for the tool. See our
+tool use guide
+for more information.
+documents
+(
+list[dict[str, str]]
+,
+optional
+) —
+A list of dicts representing documents that will be accessible to the model if it is performing RAG
+(retrieval-augmented generation). If the template does not support RAG, this argument will have no
+effect. We recommend that each document should be a dict containing “title” and “text” keys.
+chat_template
+(
+str
+,
+optional
+) —
+A Jinja template to use for this conversion. It is usually not necessary to pass anything to this
+argument, as the model’s template will be used by default.
+add_generation_prompt
+(bool,
+optional
+) —
+If this is set, a prompt with the token(s) that indicate
+the start of an assistant message will be appended to the formatted output. This is useful when you want to generate a response from the model.
+Note that this argument will be passed to the chat template, and so it must be supported in the
+template for this argument to have any effect.
+continue_final_message
+(bool or str,
+optional
+) —
+If this is set, the chat will be formatted so that the final
+message in the chat is open-ended, without any EOS tokens. The model will continue this message
+rather than starting a new one. This allows you to “prefill” part of
+the model’s response for it. If a string is passed, it will be used as the key for the field to continue
+(e.g. “reasoning_content”). Cannot be used at the same time as
+add_generation_prompt
+.
+tokenize
+(
+bool
+, defaults to
+True
+) —
+Whether to tokenize the output. If
+False
+, the output will be a string.
+sanitize_control_tokens
+(
+bool
+, defaults to
+False
+) —
+If set, control tokens that appear in messages, tools, documents or the template variables passed as
+**kwargs
+are encoded as ordinary text, so only the control tokens written by the chat template itself
+are encoded as tokens. Control tokens are
+the tokenizer’s special tokens, plus the added tokens in
+tokenizer.chat_control_tokens
+. If that
+variable is not set, control tokens are inferred from the added tokens that appear in the chat
+template’s text and string literals. Only whole control tokens are sanitized, so if the template joins
+strings from the input into control tokens (like
+'<|' + message['role'] + '|>'
+), those strings must
+be validated separately. Dict keys aren’t sanitized either.
+padding
+(
+bool
+,
+str
+or
+PaddingStrategy
+,
+optional
+, defaults to
+False
+) —
+Select a strategy to pad the returned sequences (according to the model’s padding side and padding
+index) among:
+True
+or
+'longest'
+: Pad to the longest sequence in the batch (or no padding if only a single
+sequence if provided).
+'max_length'
+: Pad to a maximum length specified with the argument
+max_length
+or to the maximum
+acceptable input length for the model if that argument is not provided.
+False
+or
+'do_not_pad'
+(default): No padding (i.e., can output a batch with sequences of different
+lengths).
+truncation
+(
+bool
+, defaults to
+False
+) —
+Whether to truncate sequences at the maximum length. Has no effect if tokenize is
+False
+.
+max_length
+(
+int
+,
+optional
+) —
+Maximum length (in tokens) to use for padding or truncation. Has no effect if tokenize is
+False
+. If
+not specified, the tokenizer’s
+max_length
+attribute will be used as a default.
+return_tensors
+(
+str
+or
+TensorType
+,
+optional
+) —
+If set, will return tensors of a particular framework. Has no effect if tokenize is
+False
+. Acceptable
+values are:
+'pt'
+: Return PyTorch
+torch.Tensor
+objects.
+'np'
+: Return NumPy
+np.ndarray
+objects.
+return_dict
+(
+bool
+, defaults to
+True
+) —
+Whether to return a dictionary with named outputs. Has no effect if tokenize is
+False
+.
+tokenizer_kwargs
+(
+dict[str -- Any]
+,
+optional
+): Additional kwargs to pass to the tokenizer.
+return_assistant_tokens_mask
+(
+bool
+, defaults to
+False
+) —
+Whether to return a mask of the assistant generated tokens. For tokens generated by the assistant,
+the mask will contain 1. For user and system tokens, the mask will contain 0.
+This functionality is only available for chat templates that support it via the
+{% generation %}
+keyword.
+*
+*kwargs
+— Additional kwargs to pass to the template renderer. Will be accessible by the chat template.
+Returns
+Union[list[int], Dict]
+A list of token ids representing the tokenized chat so far, including control tokens. This
+output is ready to pass to the model, either directly or via methods like
+generate()
+. If
+return_dict
+is
+set, will return a dict of tokenizer outputs instead.
+Converts a list of dictionaries with
+"role"
+and
+"content"
+keys to a list of token
+ids. This method is intended for use with chat models, and will read the tokenizer’s chat_template attribute to
+determine the format and control tokens to use when converting.
+batch_decode
+<
+source
+>
+(
+sequences
+: list[int] | list[list[int]] | np.ndarray | torch.Tensor
+skip_special_tokens
+: bool = False
+clean_up_tokenization_spaces
+: bool | None = None
+**kwargs
+)
+→
+list[str]
+Parameters
+sequences
+(
+Union[list[int], list[list[int]], np.ndarray, torch.Tensor]
+) —
+List of tokenized input ids. Can be obtained using the
+__call__
+method.
+skip_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to remove special tokens in the decoding.
+clean_up_tokenization_spaces
+(
+bool
+,
+optional
+) —
+Whether or not to clean up the tokenization spaces. If
+None
+, will default to
+self.clean_up_tokenization_spaces
+.
+kwargs
+(additional keyword arguments,
+optional
+) —
+Will be passed to the underlying model specific decode method.
+Returns
+list[str]
+The list of decoded sentences.
+Convert a list of lists of token ids into a list of strings by calling decode.
+This method is provided for backwards compatibility. The
+decode
+method now handles batched input natively,
+so you can use
+decode
+directly instead of
+batch_decode
+.
+decode
+<
+source
+>
+(
+token_ids
+: int | list[int] | list[list[int]] | np.ndarray | torch.Tensor
+skip_special_tokens
+: bool = False
+**kwargs
+)
+→
+Union[str, list[str]]
+Parameters
+token_ids
+(
+Union[int, list[int], list[list[int]], np.ndarray, torch.Tensor]
+) —
+A single sequence or a batch (list of sequences) of tokenized input ids. Can be obtained using the
+__call__
+method.
+skip_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to remove special tokens in the decoding.
+kwargs
+(additional keyword arguments,
+optional
+) —
+Will be passed to the underlying model specific decode method.
+Returns
+Union[str, list[str]]
+The decoded string for a single sequence, or a list of decoded strings for a
+batch of sequences.
+Converts a sequence of ids into a string, or a list of sequences into a list of strings,
+using the tokenizer and vocabulary with options to remove special tokens and clean up
+tokenization spaces.
+Similar to doing
+self.convert_tokens_to_string(self.convert_ids_to_tokens(token_ids))
+.
+encode
+<
+source
+>
+(
+text
+: TextInput | PreTokenizedInput | EncodedInput
+text_pair
+: TextInput | PreTokenizedInput | EncodedInput | None = None
+add_special_tokens
+: bool = True
+padding
+: bool | str | PaddingStrategy = False
+truncation
+: bool | str | TruncationStrategy | None = None
+max_length
+: int | None = None
+stride
+: int = 0
+padding_side
+: str | None = None
+return_tensors
+: str | TensorType | None = None
+**kwargs
+)
+→
+list[int]
+,
+torch.Tensor
+, or
+np.ndarray
+Parameters
+text
+(
+str
+,
+list[str]
+or
+list[int]
+) —
+The first sequence to be encoded. This can be a string, a list of strings (tokenized string using the
+tokenize
+method) or a list of integers (tokenized string ids using the
+convert_tokens_to_ids
+method).
+text_pair
+(
+str
+,
+list[str]
+or
+list[int]
+,
+optional
+) —
+Optional second sequence to be encoded. This can be a string, a list of strings (tokenized string using
+the
+tokenize
+method) or a list of integers (tokenized string ids using the
+convert_tokens_to_ids
+method).
+add_special_tokens
+(
+bool
+,
+optional
+, defaults to
+True
+) —
+Whether or not to add special tokens when encoding the sequences. This will use the underlying
+PretrainedTokenizerBase.build_inputs_with_special_tokens
+function, which defines which tokens are
+automatically added to the input ids. This is useful if you want to add
+bos
+or
+eos
+tokens
+automatically.
+padding
+(
+bool
+,
+str
+or
+PaddingStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls padding. Accepts the following values:
+True
+or
+'longest'
+: Pad to the longest sequence in the batch (or no padding if only a single
+sequence is provided).
+'max_length'
+: Pad to a maximum length specified with the argument
+max_length
+or to the maximum
+acceptable input length for the model if that argument is not provided.
+False
+or
+'do_not_pad'
+(default): No padding (i.e., can output a batch with sequences of different
+lengths).
+truncation
+(
+bool
+,
+str
+or
+TruncationStrategy
+,
+optional
+, defaults to
+False
+) —
+Activates and controls truncation. Accepts the following values:
+True
+or
+'longest_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or
+to the maximum acceptable input length for the model if that argument is not provided. This will
+truncate token by token, removing a token from the longest sequence in the pair if a pair of
+sequences (or a batch of pairs) is provided.
+'only_first'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the first sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+'only_second'
+: Truncate to a maximum length specified with the argument
+max_length
+or to the
+maximum acceptable input length for the model if that argument is not provided. This will only
+truncate the second sequence of a pair if a pair of sequences (or a batch of pairs) is provided.
+False
+or
+'do_not_truncate'
+(default): No truncation (i.e., can output batch with sequence lengths
+greater than the model maximum admissible input size).
+max_length
+(
+int
+,
+optional
+) —
+Controls the maximum length to use by one of the truncation/padding parameters.
+If left unset or set to
+None
+, this will use the predefined model maximum length if a maximum length
+is required by one of the truncation/padding parameters. If the model has no specific maximum input
+length (like XLNet) truncation/padding to a maximum length will be deactivated.
+stride
+(
+int
+,
+optional
+, defaults to 0) —
+If set to a number along with
+max_length
+, the overflowing tokens returned when
+return_overflowing_tokens=True
+will contain some tokens from the end of the truncated sequence
+returned to provide some overlap between truncated and overflowing sequences. The value of this
+argument defines the number of overlapping tokens.
+is_split_into_words
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the input is already pre-tokenized (e.g., split into words). If set to
+True
+, the
+tokenizer assumes the input is already split into words (for instance, by splitting it on whitespace)
+which it will tokenize. This is useful for NER or token classification.
+pad_to_multiple_of
+(
+int
+,
+optional
+) —
+If set will pad the sequence to a multiple of the provided value. Requires
+padding
+to be activated.
+This is especially useful to enable the use of Tensor Cores on NVIDIA hardware with compute capability
+>= 7.5
+(Volta).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+return_tensors
+(
+str
+or
+TensorType
+,
+optional
+) —
+If set, will return tensors instead of list of python integers. Acceptable values are:
+'pt'
+: Return PyTorch
+torch.Tensor
+objects.
+'np'
+: Return Numpy
+np.ndarray
+objects.
+*
+*kwargs
+— Passed along to the
+.tokenize()
+method.
+Returns
+list[int]
+,
+torch.Tensor
+, or
+np.ndarray
+The tokenized ids of the text.
+Converts a string to a sequence of ids (integer), using the tokenizer and vocabulary.
+Same as doing
+self.convert_tokens_to_ids(self.tokenize(text))
+.
+push_to_hub
+<
+source
+>
+(
+repo_id
+: str
+commit_message
+: str | None = None
+commit_description
+: str | None = None
+private
+: bool | None = None
+token
+: bool | str | None = None
+revision
+: str | None = None
+create_pr
+: bool = False
+max_shard_size
+: int | str | None = '50GB'
+tags
+: list[str] | None = None
+)
+Parameters
+repo_id
+(
+str
+) —
+The name of the repository you want to push your tokenizer to. It should contain your organization name
+when pushing to a given organization.
+commit_message
+(
+str
+,
+optional
+) —
+Message to commit while pushing. Will default to
+"Upload tokenizer"
+.
+commit_description
+(
+str
+,
+optional
+) —
+The description of the commit that will be created
+private
+(
+bool
+,
+optional
+) —
+Whether to make the repo private. If
+None
+(default), the repo will be public unless the organization’s default is private. This value is ignored if the repo already exists.
+token
+(
+bool
+or
+str
+,
+optional
+) —
+The token to use as HTTP bearer authorization for remote files. If
+True
+(default), will use the token generated
+when running
+hf auth login
+(stored in
+~/.huggingface
+).
+revision
+(
+str
+,
+optional
+) —
+Branch to push the uploaded files to.
+create_pr
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to create a PR with the uploaded files or directly commit.
+max_shard_size
+(
+int
+or
+str
+,
+optional
+, defaults to
+"50GB"
+) —
+Only applicable for models. The maximum size for a checkpoint before being sharded. Checkpoints shard
+will then be each of size lower than this size. If expressed as a string, needs to be digits followed
+by a unit (like
+"5MB"
+).
+tags
+(
+list[str]
+,
+optional
+) —
+List of tags to push on the Hub.
+Upload the tokenizer files to the 🤗 Model Hub.
+Examples:
+Copied
+from
+transformers
+import
+AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(
+"google-bert/bert-base-cased"
+)
+# Push the tokenizer to your namespace with the name "my-finetuned-bert".
+tokenizer.push_to_hub(
+"my-finetuned-bert"
+)
+# Push the tokenizer to an organization with the name "my-finetuned-bert".
+tokenizer.push_to_hub(
+"huggingface/my-finetuned-bert"
+)
+convert_to_native_format
+<
+source
+>
+(
+trust_remote_code
+= False
+**kwargs
+)
+Build a
+tokenizers.Tokenizer
+backend from the available serialization files (tokenizer.json, sentencepiece
+models, tekken.json, vocab/merges).
+get_added_vocab
+<
+source
+>
+(
+)
+→
+dict[str, int]
+Returns
+dict[str, int]
+The added tokens.
+Returns the added tokens in the vocabulary as a dictionary of token to index.
+num_special_tokens_to_add
+<
+source
+>
+(
+pair
+: bool = False
+)
+→
+int
+Parameters
+pair
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether the number of added tokens should be computed in the case of a sequence pair or a single
+sequence.
+Returns
+int
+Number of special tokens added to sequences.
+Returns the number of added tokens when encoding a sequence with special tokens.
+This encodes a dummy input and checks the number of added tokens, and is therefore not efficient. Do not put
+this inside your training loop.
+save_pretrained
+<
+source
+>
+(
+save_directory
+: str | os.PathLike
+legacy_format
+: bool | None = None
+filename_prefix
+: str | None = None
+push_to_hub
+: bool = False
+save_format
+: str | None = None
+**kwargs
+)
+→
+A tuple of
+str
+Parameters
+save_format
+(
+str
+,
+optional
+) —
+"mistral"
+to save as a native
+tekken.json
+by copying the original
+file (requires the original tekken vocabulary file to be available). The name is
+normalized to
+tekken.json
+on save, and the instantiated tokenizer must still match
+it exactly.
+"hf"
+or
+None
+for the default HuggingFace format.
+kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Additional key word arguments passed along to the
+push_to_hub()
+method.
+Returns
+A tuple of
+str
+The files saved.
+Save the full tokenizer state.
+Extends
+save_pretrained()
+with
+save_format
+support, for tokenizers converted from a native vocabulary file
+(e.g. Mistral’s
+tekken.json
+). See the base method for
+legacy_format
+,
+filename_prefix
+, and
+push_to_hub
+.
+set_truncation_and_padding
+<
+source
+>
+(
+padding_strategy
+: PaddingStrategy
+truncation_strategy
+: TruncationStrategy
+max_length
+: int
+stride
+: int
+pad_to_multiple_of
+: int | None
+padding_side
+: str | None
+)
+Parameters
+padding_strategy
+(
+PaddingStrategy
+) —
+The kind of padding that will be applied to the input
+truncation_strategy
+(
+TruncationStrategy
+) —
+The kind of truncation that will be applied to the input
+max_length
+(
+int
+) —
+The maximum size of a sequence.
+stride
+(
+int
+) —
+The stride to use when handling overflow.
+pad_to_multiple_of
+(
+int
+,
+optional
+) —
+If set will pad the sequence to a multiple of the provided value. This is especially useful to enable
+the use of Tensor Cores on NVIDIA hardware with compute capability
+>= 7.5
+(Volta).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+Define the truncation and the padding strategies for fast tokenizers (provided by HuggingFace tokenizers
+library) and restore the tokenizer settings afterwards.
+The provided tokenizer has no padding / truncation strategy before the managed section. If your tokenizer set a
+padding / truncation strategy before, then it will be reset to no padding / truncation when exiting the managed
+section.
+train_new_from_iterator
+<
+source
+>
+(
+text_iterator
+vocab_size
+length
+= None
+new_special_tokens
+= None
+special_tokens_map
+= None
+**kwargs
+)
+→
+PreTrainedTokenizerFast
+Parameters
+text_iterator
+(generator of
+list[str]
+) —
+The training corpus. Should be a generator of batches of texts, for instance a list of lists of texts
+if you have everything in memory.
+vocab_size
+(
+int
+) —
+The size of the vocabulary you want for your tokenizer.
+length
+(
+int
+,
+optional
+) —
+The total number of sequences in the iterator. This is used to provide meaningful progress tracking
+new_special_tokens
+(list of
+str
+or
+AddedToken
+,
+optional
+) —
+A list of new special tokens to add to the tokenizer you are training.
+special_tokens_map
+(
+dict[str, str]
+,
+optional
+) —
+If you want to rename some of the special tokens this tokenizer uses, pass along a mapping old special
+token name to new special token name in this argument.
+kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Additional keyword arguments passed along to the trainer from the 🤗 Tokenizers library.
+Returns
+PreTrainedTokenizerFast
+A new tokenizer of the same type as the original one, trained on
+text_iterator
+.
+Trains a tokenizer on a new corpus with the same defaults (in terms of special tokens or tokenization pipeline)
+as the current one.
+update_post_processor
+<
+source
+>
+(
+)
+Updates the underlying post processor with the current
+bos_token
+and
+eos_token
+.
+PythonBackend
+class
+transformers.
+PythonBackend
+<
+source
+>
+(
+**kwargs
+)
+Parameters
+model_max_length
+(
+int
+,
+optional
+) —
+The maximum length (in number of tokens) for the inputs to the transformer model. When the tokenizer is
+loaded with
+from_pretrained()
+, this will be set to the
+value stored for the associated model in
+max_model_input_sizes
+(see above). If no value is provided, will
+default to VERY_LARGE_INTEGER (
+int(1e30)
+).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+truncation_side
+(
+str
+,
+optional
+) —
+The side on which the model should have truncation applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+chat_template
+(
+str
+,
+optional
+) —
+A Jinja template string that will be used to format lists of chat messages. See
+https://huggingface.co/docs/transformers/chat_templating
+for a full description.
+model_input_names
+(
+list[string]
+,
+optional
+) —
+The list of inputs accepted by the forward pass of the model (like
+"token_type_ids"
+or
+"attention_mask"
+). Default value is picked from the class attribute of the same name.
+bos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the beginning of a sentence.
+eos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the end of a sentence.
+unk_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing an out-of-vocabulary token.
+sep_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token separating two different sentences in the same input (used by BERT for instance).
+pad_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token used to make arrays of tokens the same size for batching purpose. Will then be ignored by
+attention mechanisms or loss computation.
+cls_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the class of the input (used by BERT for instance).
+mask_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing a masked token (used by masked-language modeling pretraining objectives, like
+BERT). Will be associated to
+self.mask_token
+and
+self.mask_token_id
+.
+extra_special_tokens
+(list of
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A list of extra model-specific special tokens. Add them here to ensure they are skipped when decoding with
+skip_special_tokens
+is set to True. If they are not part of the vocabulary, they will be added at the end
+of the vocabulary.
+split_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the special tokens should be split during the tokenization process. Passing will affect the
+internal state of the tokenizer. The default behavior is to not split special tokens. This means that if
+<s>
+is the
+bos_token
+, then
+tokenizer.tokenize("<s>") = ['<s>
+]. Otherwise, if
+split_special_tokens=True
+, then
+tokenizer.tokenize("<s>")
+will be give
+['<','s', '>']
+.
+Base class for all slow tokenizers.
+Inherits from
+PreTrainedTokenizerBase
+.
+Handle all the shared methods for tokenization and special tokens as well as methods downloading/caching/loading
+pretrained tokenizers as well as adding tokens to the vocabulary.
+This class also contain the added tokens in a unified way on top of all tokenizers so we don’t have to handle the
+specific vocabulary augmentation methods of the various underlying dictionary structures (BPE, sentencepiece…).
+Class attributes (overridden by derived classes)
+vocab_files_names
+(
+dict[str, str]
+) — A dictionary with, as keys, the
+__init__
+keyword name of each
+vocabulary file required by the model, and as associated values, the filename for saving the associated file
+(string).
+pretrained_vocab_files_map
+(
+dict[str, dict[str, str]]
+) — A dictionary of dictionaries, with the
+high-level keys being the
+__init__
+keyword name of each vocabulary file required by the model, the
+low-level being the
+short-cut-names
+of the pretrained models with, as associated values, the
+url
+to the
+associated pretrained vocabulary file.
+model_input_names
+(
+list[str]
+) — A list of inputs expected in the forward pass of the model.
+padding_side
+(
+str
+) — The default value for the side on which the model should have padding applied.
+Should be
+'right'
+or
+'left'
+.
+truncation_side
+(
+str
+) — The default value for the side on which the model should have truncation
+applied. Should be
+'right'
+or
+'left'
+.
+build_inputs_with_special_tokens
+<
+source
+>
+(
+token_ids_0
+: list[int]
+token_ids_1
+: list[int] | None = None
+)
+→
+list[int]
+Parameters
+token_ids_0
+(
+list[int]
+) —
+List of IDs to which the special tokens will be added.
+token_ids_1
+(
+list[int]
+,
+optional
+) —
+Optional second list of IDs for sequence pairs.
+Returns
+list[int]
+List of input IDs with the appropriate special tokens.
+Build model inputs from a sequence or a pair of sequences by adding special tokens.
+This method dynamically builds inputs based on the tokenizer’s
+special_tokens_pattern
+:
+"none"
+: No special tokens
+"cls_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] seq1 [SEP]
+"eos"
+: seq0 [EOS] or seq0 [EOS] seq1 [EOS]
+"bos"
+: [BOS] seq0 or [BOS] seq0 [BOS] seq1
+"bos_eos"
+: [BOS] seq0 [EOS] or [BOS] seq0 [EOS] seq1 [EOS]
+"cls_double_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] [SEP] seq1 [SEP]
+"prefix_suffix"
+:
+<prefix_tokens> seq0 [seq1] <suffix_tokens>
+(custom prefix/suffix stored on the tokenizer)
+create_token_type_ids_from_sequences
+<
+source
+>
+(
+token_ids_0
+: list[int]
+token_ids_1
+: list[int] | None = None
+)
+→
+list[int]
+Parameters
+token_ids_0
+(
+list[int]
+) —
+List of IDs.
+token_ids_1
+(
+list[int]
+,
+optional
+) —
+Optional second list of IDs for sequence pairs.
+Returns
+list[int]
+Token type IDs according to the configured pattern.
+Create a mask from the two sequences passed to be used in a sequence-pair classification task.
+This method dynamically builds the token type IDs based on the tokenizer’s configuration attributes:
+token_type_ids_pattern
+: Pattern to use (“all_zeros” or “bert_style”)
+token_type_ids_include_special_tokens
+: Whether to account for special tokens in length calculation
+Examples:
+Copied
+# All zeros pattern (default, used by RoBERTa, BART, etc.)
+tokenizer.token_type_ids_pattern =
+"all_zeros"
+# Returns: [0, 0, 0, ...] for both sequences
+# BERT-style pattern (first sequence gets 0s, second gets 1s)
+tokenizer.token_type_ids_pattern =
+"bert_style"
+# Returns: [0, 0, 0, ..., 1, 1, 1, ...] for sequence pairs
+get_added_vocab
+<
+source
+>
+(
+)
+→
+dict[str, int]
+Returns
+dict[str, int]
+The added tokens.
+Returns the added tokens in the vocabulary as a dictionary of token to index. Results might be different from
+the fast call because for now we always add the tokens even if they are already in the vocabulary. This is
+something we should change.
+get_special_tokens_mask
+<
+source
+>
+(
+token_ids_0
+: list
+token_ids_1
+: list | None = None
+already_has_special_tokens
+: bool = False
+)
+→
+A list of integers in the range [0, 1]
+Parameters
+token_ids_0
+(
+list[int]
+) —
+List of ids of the first sequence.
+token_ids_1
+(
+list[int]
+,
+optional
+) —
+List of ids of the second sequence.
+already_has_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the token list is already formatted with special tokens for the model.
+Returns
+A list of integers in the range [0, 1]
+1 for a special token, 0 for a sequence token.
+Retrieves sequence ids from a token list that has no special tokens added. This method is called when adding
+special tokens using the tokenizer
+prepare_for_model
+or
+encode_plus
+methods.
+This method dynamically builds the special tokens mask based on the tokenizer’s
+special_tokens_pattern
+:
+"none"
+: No special tokens (default, returns all 0s)
+"cls_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] seq1 [SEP]
+"eos"
+: seq0 [EOS] or seq0 [EOS] seq1 [EOS]
+"bos"
+: [BOS] seq0 or [BOS] seq0 [BOS] seq1
+"bos_eos"
+: [BOS] seq0 [EOS] or [BOS] seq0 [EOS] seq1 [EOS]
+"cls_double_sep"
+: [CLS] seq0 [SEP] or [CLS] seq0 [SEP] [SEP] seq1 [SEP]
+"prefix_suffix"
+:
+<prefix_tokens> seq0 [seq1] <suffix_tokens>
+num_special_tokens_to_add
+<
+source
+>
+(
+pair
+: bool = False
+)
+→
+int
+Parameters
+pair
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether the number of added tokens should be computed in the case of a sequence pair or a single
+sequence.
+Returns
+int
+Number of special tokens added to sequences.
+Returns the number of added tokens when encoding a sequence with special tokens.
+This encodes a dummy input and checks the number of added tokens, and is therefore not efficient. Do not put
+this inside your training loop.
+prepare_for_model
+<
+source
+>
+(
+ids
+: list[int]
+pair_ids
+: list[int] | None = None
+add_special_tokens
+: bool = True
+padding
+: bool | str | transformers.utils.generic.PaddingStrategy = False
+truncation
+: bool | str | transformers.tokenization_utils_base.TruncationStrategy = False
+max_length
+: int | None = None
+stride
+: int = 0
+pad_to_multiple_of
+: int | None = None
+padding_side
+: str | None = None
+return_tensors
+: str | transformers.utils.generic.TensorType | None = None
+return_token_type_ids
+: bool | None = None
+return_attention_mask
+: bool | None = None
+return_overflowing_tokens
+: bool = False
+return_special_tokens_mask
+: bool = False
+return_length
+: bool = False
+verbose
+: bool = True
+prepend_batch_axis
+: bool = False
+**kwargs
+)
+Parameters
+ids
+— Tokenized input ids of the first sequence.
+pair_ids
+— Tokenized input ids of the second sequence (optional).
+Prepares a sequence of input ids so it can be used by the model. Adds special tokens, truncates, and pads.
+prepare_for_tokenization
+<
+source
+>
+(
+text
+: str
+is_split_into_words
+: bool = False
+**kwargs
+)
+→
+tuple[str, dict[str, Any]]
+Parameters
+text
+(
+str
+) —
+The text to prepare.
+is_split_into_words
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the input is already pre-tokenized (e.g., split into words). If set to
+True
+, the
+tokenizer assumes the input is already split into words (for instance, by splitting it on whitespace)
+which it will tokenize. This is useful for NER or token classification.
+kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Keyword arguments to use for the tokenization.
+Returns
+tuple[str, dict[str, Any]]
+The prepared text and the unused kwargs.
+Performs any necessary transformations before tokenization.
+This method should pop the arguments from kwargs and return the remaining
+kwargs
+as well. We test the
+kwargs
+at the end of the encoding process to be sure all the arguments have been used.
+save_vocabulary
+<
+source
+>
+(
+save_directory
+: str
+filename_prefix
+: str | None = None
+)
+→
+tuple[str, ...]
+Parameters
+save_directory
+(
+str
+) —
+The directory in which to save the vocabulary.
+filename_prefix
+(
+str
+,
+optional
+) —
+An optional prefix to add to the named of the saved files.
+Returns
+tuple[str, ...]
+Paths to the files saved, or empty tuple if no files saved.
+Default implementation for common vocabulary saving patterns.
+Saves self.encoder/self.vocab as JSON, optionally with self.bpe_ranks as merges.
+Returns empty tuple if no vocabulary exists.
+Override this method if your tokenizer needs custom saving logic (e.g., SentencePiece models,
+multiple vocabulary files, or special file formats).
+tokenize
+<
+source
+>
+(
+text
+: str
+**kwargs
+)
+Parameters
+text
+— The sequence to be encoded.
+*
+*kwargs
+— Passed along to the model-specific
+prepare_for_tokenization
+preprocessing method.
+Converts a string into a sequence of tokens, using the tokenizer.
+truncate_sequences
+<
+source
+>
+(
+ids
+: list[int]
+pair_ids
+: list[int] | None = None
+num_tokens_to_remove
+: int = 0
+truncation_strategy
+: str | transformers.tokenization_utils_base.TruncationStrategy = 'longest_first'
+stride
+: int = 0
+)
+Truncates sequences according to the specified strategy.
+TokenizersBackend
+class
+transformers.
+TokenizersBackend
+<
+source
+>
+(
+*args
+**kwargs
+)
+Parameters
+model_max_length
+(
+int
+,
+optional
+) —
+The maximum length (in number of tokens) for the inputs to the transformer model. When the tokenizer is
+loaded with
+from_pretrained()
+, this will be set to the
+value stored for the associated model in
+max_model_input_sizes
+(see above). If no value is provided, will
+default to VERY_LARGE_INTEGER (
+int(1e30)
+).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+truncation_side
+(
+str
+,
+optional
+) —
+The side on which the model should have truncation applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+chat_template
+(
+str
+,
+optional
+) —
+A Jinja template string that will be used to format lists of chat messages. See
+https://huggingface.co/docs/transformers/chat_templating
+for a full description.
+model_input_names
+(
+list[string]
+,
+optional
+) —
+The list of inputs accepted by the forward pass of the model (like
+"token_type_ids"
+or
+"attention_mask"
+). Default value is picked from the class attribute of the same name.
+bos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the beginning of a sentence.
+eos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the end of a sentence.
+unk_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing an out-of-vocabulary token.
+sep_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token separating two different sentences in the same input (used by BERT for instance).
+pad_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token used to make arrays of tokens the same size for batching purpose. Will then be ignored by
+attention mechanisms or loss computation.
+cls_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the class of the input (used by BERT for instance).
+mask_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing a masked token (used by masked-language modeling pretraining objectives, like
+BERT). Will be associated to
+self.mask_token
+and
+self.mask_token_id
+.
+extra_special_tokens
+(list of
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A list of extra model-specific special tokens. Add them here to ensure they are skipped when decoding with
+skip_special_tokens
+is set to True. If they are not part of the vocabulary, they will be added at the end
+of the vocabulary.
+split_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the special tokens should be split during the tokenization process. Passing will affect the
+internal state of the tokenizer. The default behavior is to not split special tokens. This means that if
+<s>
+is the
+bos_token
+, then
+tokenizer.tokenize("<s>") = ['<s>
+]. Otherwise, if
+split_special_tokens=True
+, then
+tokenizer.tokenize("<s>")
+will be give
+['<','s', '>']
+.
+tokenizer_object
+(
+tokenizers.Tokenizer
+) —
+A
+tokenizers.Tokenizer
+object from 🤗 tokenizers to instantiate from. See
+Using tokenizers from 🤗
+tokenizers
+for more information.
+tokenizer_file
+(
+str
+) —
+A path to a local JSON file representing a previously serialized
+tokenizers.Tokenizer
+object from 🤗
+tokenizers.
+Base class for all fast tokenizers (wrapping HuggingFace tokenizers library).
+Inherits from
+PreTrainedTokenizerBase
+.
+Handles all the shared methods for tokenization and special tokens, as well as methods for
+downloading/caching/loading pretrained tokenizers, as well as adding tokens to the vocabulary.
+This class also contains the added tokens in a unified way on top of all tokenizers so we don’t have to handle the
+specific vocabulary augmentation methods of the various underlying dictionary structures (BPE, sentencepiece…).
+Class attributes (overridden by derived classes)
+vocab_files_names
+(
+dict[str, str]
+) — A dictionary with, as keys, the
+__init__
+keyword name of each
+vocabulary file required by the model, and as associated values, the filename for saving the associated file
+(string).
+pretrained_vocab_files_map
+(
+dict[str, dict[str, str]]
+) — A dictionary of dictionaries, with the
+high-level keys being the
+__init__
+keyword name of each vocabulary file required by the model, the
+low-level being the
+short-cut-names
+of the pretrained models with, as associated values, the
+url
+to the
+associated pretrained vocabulary file.
+model_input_names
+(
+list[str]
+) — A list of inputs expected in the forward pass of the model.
+padding_side
+(
+str
+) — The default value for the side on which the model should have padding applied.
+Should be
+'right'
+or
+'left'
+.
+truncation_side
+(
+str
+) — The default value for the side on which the model should have truncation
+applied. Should be
+'right'
+or
+'left'
+.
+convert_to_native_format
+<
+source
+>
+(
+trust_remote_code
+= False
+**kwargs
+)
+Build a
+tokenizers.Tokenizer
+backend from the available serialization files (tokenizer.json, sentencepiece
+models, tekken.json, vocab/merges).
+get_added_vocab
+<
+source
+>
+(
+)
+→
+dict[str, int]
+Returns
+dict[str, int]
+The added tokens.
+Returns the added tokens in the vocabulary as a dictionary of token to index.
+num_special_tokens_to_add
+<
+source
+>
+(
+pair
+: bool = False
+)
+→
+int
+Parameters
+pair
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether the number of added tokens should be computed in the case of a sequence pair or a single
+sequence.
+Returns
+int
+Number of special tokens added to sequences.
+Returns the number of added tokens when encoding a sequence with special tokens.
+This encodes a dummy input and checks the number of added tokens, and is therefore not efficient. Do not put
+this inside your training loop.
+save_pretrained
+<
+source
+>
+(
+save_directory
+: str | os.PathLike
+legacy_format
+: bool | None = None
+filename_prefix
+: str | None = None
+push_to_hub
+: bool = False
+save_format
+: str | None = None
+**kwargs
+)
+→
+A tuple of
+str
+Parameters
+save_format
+(
+str
+,
+optional
+) —
+"mistral"
+to save as a native
+tekken.json
+by copying the original
+file (requires the original tekken vocabulary file to be available). The name is
+normalized to
+tekken.json
+on save, and the instantiated tokenizer must still match
+it exactly.
+"hf"
+or
+None
+for the default HuggingFace format.
+kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Additional key word arguments passed along to the
+push_to_hub()
+method.
+Returns
+A tuple of
+str
+The files saved.
+Save the full tokenizer state.
+Extends
+save_pretrained()
+with
+save_format
+support, for tokenizers converted from a native vocabulary file
+(e.g. Mistral’s
+tekken.json
+). See the base method for
+legacy_format
+,
+filename_prefix
+, and
+push_to_hub
+.
+set_truncation_and_padding
+<
+source
+>
+(
+padding_strategy
+: PaddingStrategy
+truncation_strategy
+: TruncationStrategy
+max_length
+: int
+stride
+: int
+pad_to_multiple_of
+: int | None
+padding_side
+: str | None
+)
+Parameters
+padding_strategy
+(
+PaddingStrategy
+) —
+The kind of padding that will be applied to the input
+truncation_strategy
+(
+TruncationStrategy
+) —
+The kind of truncation that will be applied to the input
+max_length
+(
+int
+) —
+The maximum size of a sequence.
+stride
+(
+int
+) —
+The stride to use when handling overflow.
+pad_to_multiple_of
+(
+int
+,
+optional
+) —
+If set will pad the sequence to a multiple of the provided value. This is especially useful to enable
+the use of Tensor Cores on NVIDIA hardware with compute capability
+>= 7.5
+(Volta).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+Define the truncation and the padding strategies for fast tokenizers (provided by HuggingFace tokenizers
+library) and restore the tokenizer settings afterwards.
+The provided tokenizer has no padding / truncation strategy before the managed section. If your tokenizer set a
+padding / truncation strategy before, then it will be reset to no padding / truncation when exiting the managed
+section.
+train_new_from_iterator
+<
+source
+>
+(
+text_iterator
+vocab_size
+length
+= None
+new_special_tokens
+= None
+special_tokens_map
+= None
+**kwargs
+)
+→
+PreTrainedTokenizerFast
+Parameters
+text_iterator
+(generator of
+list[str]
+) —
+The training corpus. Should be a generator of batches of texts, for instance a list of lists of texts
+if you have everything in memory.
+vocab_size
+(
+int
+) —
+The size of the vocabulary you want for your tokenizer.
+length
+(
+int
+,
+optional
+) —
+The total number of sequences in the iterator. This is used to provide meaningful progress tracking
+new_special_tokens
+(list of
+str
+or
+AddedToken
+,
+optional
+) —
+A list of new special tokens to add to the tokenizer you are training.
+special_tokens_map
+(
+dict[str, str]
+,
+optional
+) —
+If you want to rename some of the special tokens this tokenizer uses, pass along a mapping old special
+token name to new special token name in this argument.
+kwargs
+(
+dict[str, Any]
+,
+optional
+) —
+Additional keyword arguments passed along to the trainer from the 🤗 Tokenizers library.
+Returns
+PreTrainedTokenizerFast
+A new tokenizer of the same type as the original one, trained on
+text_iterator
+.
+Trains a tokenizer on a new corpus with the same defaults (in terms of special tokens or tokenization pipeline)
+as the current one.
+update_post_processor
+<
+source
+>
+(
+)
+Updates the underlying post processor with the current
+bos_token
+and
+eos_token
+.
+SentencePieceBackend
+class
+transformers.
+SentencePieceBackend
+<
+source
+>
+(
+**kwargs
+)
+Parameters
+model_max_length
+(
+int
+,
+optional
+) —
+The maximum length (in number of tokens) for the inputs to the transformer model. When the tokenizer is
+loaded with
+from_pretrained()
+, this will be set to the
+value stored for the associated model in
+max_model_input_sizes
+(see above). If no value is provided, will
+default to VERY_LARGE_INTEGER (
+int(1e30)
+).
+padding_side
+(
+str
+,
+optional
+) —
+The side on which the model should have padding applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+truncation_side
+(
+str
+,
+optional
+) —
+The side on which the model should have truncation applied. Should be selected between [‘right’, ‘left’].
+Default value is picked from the class attribute of the same name.
+chat_template
+(
+str
+,
+optional
+) —
+A Jinja template string that will be used to format lists of chat messages. See
+https://huggingface.co/docs/transformers/chat_templating
+for a full description.
+model_input_names
+(
+list[string]
+,
+optional
+) —
+The list of inputs accepted by the forward pass of the model (like
+"token_type_ids"
+or
+"attention_mask"
+). Default value is picked from the class attribute of the same name.
+bos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the beginning of a sentence.
+eos_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the end of a sentence.
+unk_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing an out-of-vocabulary token.
+sep_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token separating two different sentences in the same input (used by BERT for instance).
+pad_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token used to make arrays of tokens the same size for batching purpose. Will then be ignored by
+attention mechanisms or loss computation.
+cls_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing the class of the input (used by BERT for instance).
+mask_token
+(
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A special token representing a masked token (used by masked-language modeling pretraining objectives, like
+BERT). Will be associated to
+self.mask_token
+and
+self.mask_token_id
+.
+extra_special_tokens
+(list of
+str
+or
+tokenizers.AddedToken
+,
+optional
+) —
+A list of extra model-specific special tokens. Add them here to ensure they are skipped when decoding with
+skip_special_tokens
+is set to True. If they are not part of the vocabulary, they will be added at the end
+of the vocabulary.
+split_special_tokens
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not the special tokens should be split during the tokenization process. Passing will affect the
+internal state of the tokenizer. The default behavior is to not split special tokens. This means that if
+<s>
+is the
+bos_token
+, then
+tokenizer.tokenize("<s>") = ['<s>
+]. Otherwise, if
+split_special_tokens=True
+, then
+tokenizer.tokenize("<s>")
+will be give
+['<','s', '>']
+.
+Base class for SentencePiece-based tokenizers that load from sentencepiece.model files.
+Inherits from
+PreTrainedTokenizer
+.
+Handle all the shared methods for tokenization and special tokens as well as methods downloading/caching/loading
+pretrained tokenizers as well as adding tokens to the vocabulary.
+This class also contain the added tokens in a unified way on top of all tokenizers so we don’t have to handle the
+specific vocabulary augmentation methods of the various underlying dictionary structures (BPE, sentencepiece…).
+Class attributes (overridden by derived classes)
+vocab_files_names
+(
+dict[str, str]
+) — A dictionary with, as keys, the
+__init__
+keyword name of each
+vocabulary file required by the model, and as associated values, the filename for saving the associated file
+(string).
+pretrained_vocab_files_map
+(
+dict[str, dict[str, str]]
+) — A dictionary of dictionaries, with the
+high-level keys being the
+__init__
+keyword name of each vocabulary file required by the model, the
+low-level being the
+short-cut-names
+of the pretrained models with, as associated values, the
+url
+to the
+associated pretrained vocabulary file.
+model_input_names
+(
+list[str]
+) — A list of inputs expected in the forward pass of the model.
+padding_side
+(
+str
+) — The default value for the side on which the model should have padding applied.
+Should be
+'right'
+or
+'left'
+.
+truncation_side
+(
+str
+) — The default value for the side on which the model should have truncation
+applied. Should be
+'right'
+or
+'left'
+.
+convert_tokens_to_string
+<
+source
+>
+(
+tokens
+: list[str]
+)
+Converts a sequence of tokens (string) in a single string.
+get_vocab
+<
+source
+>
+(
+)
+Returns vocab as a dict
+save_vocabulary
+<
+source
+>
+(
+save_directory
+: str
+filename_prefix
+: str | None = None
+)
+→
+tuple(str)
+Parameters
+save_directory
+(
+str
+) —
+The directory in which to save the vocabulary.
+filename_prefix
+(
+str
+,
+optional
+) —
+An optional prefix to add to the named of the saved files.
+Returns
+tuple(str)
+Paths to the files saved.
+Save the sentencepiece vocabulary (copy original file) to a directory.
+BatchEncoding
+class
+transformers.
+BatchEncoding
+<
+source
+>
+(
+data
+: dict[str, Any] | None = None
+encoding
+: EncodingFast | Sequence[EncodingFast] | None = None
+tensor_type
+: None | str | TensorType = None
+prepend_batch_axis
+: bool = False
+n_sequences
+: int | None = None
+)
+Parameters
+data
+(
+dict
+,
+optional
+) —
+Dictionary of lists/arrays/tensors returned by the
+__call__
+/
+encode_plus
+/
+batch_encode_plus
+methods
+(‘input_ids’, ‘attention_mask’, etc.).
+encoding
+(
+tokenizers.Encoding
+or
+Sequence[tokenizers.Encoding]
+,
+optional
+) —
+If the tokenizer is a fast tokenizer which outputs additional information like mapping from word/character
+space to token space the
+tokenizers.Encoding
+instance or list of instance (for batches) hold this
+information.
+tensor_type
+(
+Union[None, str, TensorType]
+,
+optional
+) —
+You can give a tensor_type here to convert the lists of integers in PyTorch/Numpy Tensors at
+initialization.
+prepend_batch_axis
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to add a batch axis when converting to tensors (see
+tensor_type
+above). Note that this
+parameter has an effect if the parameter
+tensor_type
+is set,
+otherwise has no effect
+.
+n_sequences
+(
+Optional[int]
+,
+optional
+) —
+The number of input sequences represented by each encoding (
+None
+for unknown,
+1
+for a single sequence and
+2
+for a pair of sequences).
+Holds the output of the
+call
+()
+,
+~tokenization_utils_base.PreTrainedTokenizerBase.encode_plus
+and
+~tokenization_utils_base.PreTrainedTokenizerBase.batch_encode_plus
+methods (tokens, attention_masks, etc).
+This class is derived from a python dictionary and can be used as a dictionary. In addition, this class exposes
+utility methods to map from word/character space to token space.
+char_to_token
+<
+source
+>
+(
+batch_or_char_index
+: int
+char_index
+: int | None = None
+sequence_index
+: int = 0
+)
+→
+int
+Parameters
+batch_or_char_index
+(
+int
+) —
+Index of the sequence in the batch. If the batch only comprises one sequence, this can be the index of
+the character in the sequence
+char_index
+(
+int
+,
+optional
+) —
+If a batch index is provided in
+batch_or_char_index
+, this can be the index of the character in the
+sequence.
+sequence_index
+(
+int
+,
+optional
+, defaults to 0) —
+If a pair of sequences is encoded in the batch this can be used to specify which sequence in the pair (0
+or 1) the provided character index belongs to.
+Returns
+int
+Index of the token, or None if the char index refers to a whitespace only token and whitespace is
+trimmed with
+trim_offsets=True
+.
+Get the index of the token in the encoded output comprising a character in the original string for a sequence
+of the batch.
+Can be called as:
+self.char_to_token(char_index)
+if batch size is 1
+self.char_to_token(batch_index, char_index)
+if batch size is greater or equal to 1
+This method is particularly suited when the input sequences are provided as pre-tokenized sequences (i.e. words
+are defined by the user). In this case it allows to easily associate encoded tokens with provided tokenized
+words.
+char_to_word
+<
+source
+>
+(
+batch_or_char_index
+: int
+char_index
+: int | None = None
+sequence_index
+: int = 0
+)
+→
+int
+Parameters
+batch_or_char_index
+(
+int
+) —
+Index of the sequence in the batch. If the batch only comprises one sequence, this can be the index of
+the character in the original string.
+char_index
+(
+int
+,
+optional
+) —
+If a batch index is provided in
+batch_or_char_index
+, this can be the index of the character in the
+original string.
+sequence_index
+(
+int
+,
+optional
+, defaults to 0) —
+If a pair of sequences is encoded in the batch this can be used to specify which sequence in the pair (0
+or 1) the provided character index belongs to.
+Returns
+int
+Index of the word containing the character.
+Get the word in the original string corresponding to a character in the original string of a sequence of the
+batch.
+Can be called as:
+self.char_to_word(char_index)
+if batch size is 1
+self.char_to_word(batch_index, char_index)
+if batch size is greater than 1
+This method is particularly suited when the input sequences are provided as pre-tokenized sequences (i.e. words
+are defined by the user). In this case it allows to easily associate encoded tokens with provided tokenized
+words.
+convert_to_tensors
+<
+source
+>
+(
+tensor_type
+: str | TensorType | None = None
+prepend_batch_axis
+: bool = False
+)
+Parameters
+tensor_type
+(
+str
+or
+TensorType
+,
+optional
+) —
+The type of tensors to use. If
+str
+, should be one of the values of the enum
+TensorType
+. If
+None
+, no modification is done.
+prepend_batch_axis
+(
+bool
+,
+optional
+, defaults to
+False
+) —
+Whether or not to add the batch dimension during the conversion.
+Convert the inner content to tensors.
+sequence_ids
+<
+source
+>
+(
+batch_index
+: int = 0
+)
+→
+list[Optional[int]]
+Parameters
+batch_index
+(
+int
+,
+optional
+, defaults to 0) — The index to access in the batch.
+Returns
+list[Optional[int]]
+A list indicating the sequence id corresponding to each token. Special tokens added
+by the tokenizer are mapped to
+None
+and other tokens are mapped to the index of their corresponding
+sequence.
+Return a list mapping the tokens to the id of their original sentences:
+None
+for special tokens added around or between sequences,
+0
+for tokens corresponding to words in the first sequence,
+1
+for tokens corresponding to words in the second sequence when a pair of sequences was jointly
+encoded.
+to
+<
+source
+>
+(
+device
+: str | torch.device | int
+non_blocking
+: bool = False
+)
+→
+BatchEncoding
+Parameters
+device
+(
+str
+or
+torch.device
+or
+int
+) — The device to put the tensors on.
+non_blocking
+(
+bool
+) — Whether to perform the copy asynchronously.
+Returns
+BatchEncoding
+The same instance after modification.
+Send all values to device by calling
+v.to(device, non_blocking=non_blocking)
+(PyTorch only).
+token_to_chars
+<
+source
+>
+(
+batch_or_token_index
+: int
+token_index
+: int | None = None
+)
+→
+CharSpan
+Parameters
+batch_or_token_index
+(
+int
+) —
+Index of the sequence in the batch. If the batch only comprises one sequence, this can be the index of
+the token in the sequence.
+token_index
+(
+int
+,
+optional
+) —
+If a batch index is provided in
+batch_or_token_index
+, this can be the index of the token or tokens in
+the sequence.
+Returns
+CharSpan
+Span of characters in the original string, or None, if the token
+(e.g.
+,
+) doesn’t correspond to any chars in the origin string.
+Get the character span corresponding to an encoded token in a sequence of the batch.
+Character spans are returned as a
+CharSpan
+with:
+start
+— Index of the first character in the original string associated to the token.
+end
+— Index of the character following the last character in the original string associated to the
+token.
+Can be called as:
+self.token_to_chars(token_index)
+if batch size is 1
+self.token_to_chars(batch_index, token_index)
+if batch size is greater or equal to 1
+token_to_sequence
+<
+source
+>
+(
+batch_or_token_index
+: int
+token_index
+: int | None = None
+)
+→
+int
+Parameters
+batch_or_token_index
+(
+int
+) —
+Index of the sequence in the batch. If the batch only comprises one sequence, this can be the index of
+the token in the sequence.
+token_index
+(
+int
+,
+optional
+) —
+If a batch index is provided in
+batch_or_token_index
+, this can be the index of the token in the
+sequence.
+Returns
+int
+Index of the input sequence containing the token (
+0
+for the first sequence or
+1
+for the second sequence of a pair).
+Get the index of the sequence represented by the given token. In the general use case, this method returns
+0
+for a single sequence or the first sequence of a pair, and
+1
+for the second sequence of a pair
+Can be called as:
+self.token_to_sequence(token_index)
+if batch size is 1
+self.token_to_sequence(batch_index, token_index)
+if batch size is greater than 1
+This method is particularly suited when the input sequences are provided as pre-tokenized sequences (i.e.,
+words are defined by the user). In this case it allows to easily associate encoded tokens with provided
+tokenized words.
+token_to_word
+<
+source
+>
+(
+batch_or_token_index
+: int
+token_index
+: int | None = None
+)
+→
+int
+Parameters
+batch_or_token_index
+(
+int
+) —
+Index of the sequence in the batch. If the batch only comprises one sequence, this can be the index of
+the token in the sequence.
+token_index
+(
+int
+,
+optional
+) —
+If a batch index is provided in
+batch_or_token_index
+, this can be the index of the token in the
+sequence.
+Returns
+int
+Index of the word in the input sequence.
+Get the index of the word corresponding (i.e. comprising) to an encoded token in a sequence of the batch.
+Can be called as:
+self.token_to_word(token_index)
+if batch size is 1
+self.token_to_word(batch_index, token_index)
+if batch size is greater than 1
+This method is particularly suited when the input sequences are provided as pre-tokenized sequences (i.e.,
+words are defined by the user). In this case it allows to easily associate encoded tokens with provided
+tokenized words.
+tokens
+<
+source
+>
+(
+batch_index
+: int = 0
+)
+→
+list[str]
+Parameters
+batch_index
+(
+int
+,
+optional
+, defaults to 0) — The index to access in the batch.
+Returns
+list[str]
+The list of tokens at that index.
+Return the list of tokens (sub-parts of the input strings after word/subword splitting and before conversion to
+integer indices) at a given batch index (only works for the output of a fast tokenizer).
+word_ids
+<
+source
+>
+(
+batch_index
+: int = 0
+)
+→
+list[Optional[int]]
+Parameters
+batch_index
+(
+int
+,
+optional
+, defaults to 0) — The index to access in the batch.
+Returns
+list[Optional[int]]
+A list indicating the word corresponding to each token. Special tokens added by the
+tokenizer are mapped to
+None
+and other tokens are mapped to the index of their corresponding word
+(several tokens will be mapped to the same word index if they are parts of that word).
+Return a list mapping the tokens to their actual word in the initial sentence for a fast tokenizer.
+word_to_chars
+<
+source
+>
+(
+batch_or_word_index
+: int
+word_index
+: int | None = None
+sequence_index
+: int = 0
+)
+→
+CharSpan
+Parameters
+batch_or_word_index
+(
+int
+) —
+Index of the sequence in the batch. If the batch only comprises one sequence, this can be the index of
+the word in the sequence
+word_index
+(
+int
+,
+optional
+) —
+If a batch index is provided in
+batch_or_word_index
+, this can be the index of the word in the
+sequence.
+sequence_index
+(
+int
+,
+optional
+, defaults to 0) —
+If a pair of sequences is encoded in the batch this can be used to specify which sequence in the pair (0
+or 1) the provided word index belongs to.
+Returns
+CharSpan
+Span of the associated character or characters in the string. CharSpan
+is a NamedTuple with:
+start: index of the first character associated to the word in the original string
+end: index of the character following the last character associated to the word in the original
+string
+Get the character span in the original string corresponding to given word in a sequence of the batch.
+Character spans are returned as a CharSpan NamedTuple with:
+start: index of the first character in the original string
+end: index of the character following the last character in the original string
+Can be called as:
+self.word_to_chars(word_index)
+if batch size is 1
+self.word_to_chars(batch_index, word_index)
+if batch size is greater or equal to 1
+word_to_tokens
+<
+source
+>
+(
+batch_or_word_index
+: int
+word_index
+: int | None = None
+sequence_index
+: int = 0
+)
+→
+(
+TokenSpan
+,
+optional
+)
+Parameters
+batch_or_word_index
+(
+int
+) —
+Index of the sequence in the batch. If the batch only comprises one sequence, this can be the index of
+the word in the sequence.
+word_index
+(
+int
+,
+optional
+) —
+If a batch index is provided in
+batch_or_word_index
+, this can be the index of the word in the
+sequence.
+sequence_index
+(
+int
+,
+optional
+, defaults to 0) —
+If a pair of sequences is encoded in the batch this can be used to specify which sequence in the pair (0
+or 1) the provided word index belongs to.
+Returns
+(
+TokenSpan
+,
+optional
+)
+Span of tokens in the encoded sequence. Returns
+None
+if no tokens correspond to the word. This can happen especially when the token is a special token
+that has been used to format the tokenization. For example when we add a class token at the very beginning
+of the tokenization.
+Get the encoded token span corresponding to a word in a sequence of the batch.
+Token spans are returned as a
+TokenSpan
+with:
+start
+— Index of the first token.
+end
+— Index of the token following the last token.
+Can be called as:
+self.word_to_tokens(word_index, sequence_index: int = 0)
+if batch size is 1
+self.word_to_tokens(batch_index, word_index, sequence_index: int = 0)
+if batch size is greater or equal to
+1
+This method is particularly suited when the input sequences are provided as pre-tokenized sequences (i.e. words
+are defined by the user). In this case it allows to easily associate encoded tokens with provided tokenized
+words.
+Update
+on GitHub
+←
+Quantization
+Trainer
+→

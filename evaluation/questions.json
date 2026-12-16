@@ -1,0 +1,42 @@
+[
+    {
+        "question": "How do I define a function in Python?",
+        "expected_category": "python"
+    },
+    {
+        "question": "How do I create a POST endpoint in FastAPI?",
+        "expected_category": "fastapi"
+    },
+    {
+        "question": "What is the purpose of a Dockerfile?",
+        "expected_category": "docker"
+    },
+    {
+        "question": "What is supervised learning?",
+        "expected_category": "machine_learning"
+    },
+    {
+        "question": "How does a neural network learn?",
+        "expected_category": "deep_learning"
+    },
+    {
+        "question": "What is database indexing?",
+        "expected_category": "databases"
+    },
+    {
+        "question": "What are text embeddings in NLP?",
+        "expected_category": "ai_llm"
+    },
+    {
+        "question": "What is the purpose of Git branching?",
+        "expected_category": "devops"
+    },
+    {
+        "question": "How does Python handle exceptions?",
+        "expected_category": "python"
+    },
+    {
+        "question": "How can I deploy a FastAPI application using Docker?",
+        "expected_category": "fastapi"
+    }
+]

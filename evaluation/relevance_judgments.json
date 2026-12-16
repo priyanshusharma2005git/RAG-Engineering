@@ -1,0 +1,94 @@
+[
+    {
+        "question_id": 1,
+        "question": "How do I define a function in Python?",
+        "relevant_chunk_ids": [
+            "python_002.txt_9",
+            "python_002.txt_10",
+            "python_002.txt_12",
+            "python_004.txt_1"
+        ]
+    },
+    {
+        "question_id": 2,
+        "question": "How do I create a POST endpoint in FastAPI?",
+        "relevant_chunk_ids": [
+            "fastapi_017.txt_1",
+            "fastapi_002.txt_5"
+        ]
+    },
+    {
+        "question_id": 3,
+        "question": "What is the purpose of a Dockerfile?",
+        "relevant_chunk_ids": [
+            "docker_006.txt_0",
+            "docker_006.txt_1"
+        ]
+    },
+    {
+        "question_id": 4,
+        "question": "What is supervised learning?",
+        "relevant_chunk_ids": [
+            "machine_learning_010.txt_0",
+            "machine_learning_011.txt_0"
+        ]
+    },
+    {
+        "question_id": 5,
+        "question": "How does a neural network learn?",
+        "relevant_chunk_ids": [
+            "deep_learning_007.txt_0",
+            "deep_learning_013.txt_0",
+            "deep_learning_015.txt_5"
+        ]
+    },
+    {
+        "question_id": 6,
+        "question": "What is database indexing?",
+        "relevant_chunk_ids": [
+            "databases_006.txt_0",
+            "databases_008.txt_16",
+            "fastapi_014.txt_4"
+        ]
+    },
+    {
+        "question_id": 7,
+        "question": "What are text embeddings in NLP?",
+        "relevant_chunk_ids": [
+            "ai_llm_011.txt_5",
+            "ai_llm_017.txt_0"
+        ]
+    },
+    {
+        "question_id": 8,
+        "question": "What is the purpose of Git branching?",
+        "relevant_chunk_ids": [
+            "devops_002.txt_4",
+            "devops_002.txt_5"
+        ]
+    },
+    {
+        "question_id": 9,
+        "question": "How does Python handle exceptions?",
+        "relevant_chunk_ids": [
+            "python_006.txt_2",
+            "python_006.txt_4",
+            "python_006.txt_5"
+        ]
+    },
+    {
+        "question_id": 10,
+        "question": "How can I deploy a FastAPI application using Docker?",
+        "relevant_chunk_ids": [
+            "fastapi_020.txt_0",
+            "fastapi_020.txt_3",
+            "fastapi_020.txt_4",
+            "fastapi_020.txt_5",
+            "fastapi_020.txt_7",
+            "fastapi_020.txt_8",
+            "fastapi_020.txt_9",
+            "fastapi_020.txt_14",
+            "fastapi_020.txt_15"
+        ]
+    }
+]
