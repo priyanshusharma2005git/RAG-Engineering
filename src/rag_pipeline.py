@@ -6,6 +6,8 @@ from pathlib import Path
 from sentence_transformers import SentenceTransformer
 
 from src.monitoring.request_logger import log_request
+from src.semantic_cache import search_cache, save_to_cache
+from src.router import route_question
 
 
 # -----------------------------------
@@ -158,7 +160,12 @@ Content:
 # GENERATE ANSWER USING OLLAMA
 # -----------------------------------
 
-def generate_answer(question, context, return_metadata=False):
+def generate_answer(
+    question,
+    context,
+    model=LLM_MODEL,
+    return_metadata=False
+):
 
     system_prompt = """
 You are a technical documentation assistant.
@@ -193,7 +200,7 @@ Provide a helpful answer with source citations.
 
     payload = {
 
-        "model": LLM_MODEL,
+        "model": model,
 
         "messages": [
 
@@ -212,7 +219,9 @@ Provide a helpful answer with source citations.
         "stream": False,
 
         "options": {
-            "temperature": 0.2
+            "temperature": 0.2,
+            "num_predict": 256,
+            "num_ctx": 3072
         }
 
     }
@@ -220,7 +229,7 @@ Provide a helpful answer with source citations.
     response = requests.post(
         OLLAMA_URL,
         json=payload,
-        timeout=300
+        timeout=600
     )
 
     response.raise_for_status()
@@ -262,33 +271,87 @@ def ask_question(question):
 
     print("UPDATED RAG PIPELINE IS RUNNING")
 
-    print("\nRetrieving relevant documents...")
-
-    # Initialize metrics
+    # -----------------------------
+    # INITIALIZE METRICS
+    # -----------------------------
 
     retrieval_latency = 0
-
     generation_latency = 0
 
     total_start = time.perf_counter()
 
     input_tokens = 0
-
     output_tokens = 0
 
     status = "success"
+    cache_hit = False
+
+    selected_model = LLM_MODEL
+    route = "baseline"
 
     try:
 
         # -----------------------------
-        # RETRIEVAL
+        # SEMANTIC CACHE CHECK
         # -----------------------------
+
+        print("\nChecking semantic cache...")
+
+        cache_start = time.perf_counter()
+
+        cached_result = search_cache(
+            question,
+            embedding_model
+        )
+
+        retrieval_latency = (
+            time.perf_counter() - cache_start
+        )
+
+        if cached_result:
+
+            print("\nCACHE HIT!")
+
+            cache_hit = True
+            route = "semantic_cache"
+
+            print(
+                f"Similarity: {cached_result['similarity']:.4f}"
+            )
+
+            return {
+                "question": question,
+                "answer": cached_result["answer"],
+                "sources": cached_result["sources"]
+            }
+
+        print("\nCACHE MISS!")
+
+        # -----------------------------
+        # QUESTION ROUTING
+        # -----------------------------
+
+        print("\nSelecting appropriate model...")
+
+        routing = route_question(question)
+
+        selected_model = routing["model"]
+        route = routing["route"]
+
+        print("Selected model:", selected_model)
+        print("Route:", route)
+
+        # -----------------------------
+        # DOCUMENT RETRIEVAL
+        # -----------------------------
+
+        print("\nRetrieving relevant documents...")
 
         retrieval_start = time.perf_counter()
 
         documents = retrieve_documents(question)
 
-        retrieval_latency = (
+        retrieval_latency += (
             time.perf_counter() - retrieval_start
         )
 
@@ -296,17 +359,11 @@ def ask_question(question):
 
             status = "no_documents"
 
-            result = {
-
+            return {
                 "question": question,
-
                 "answer": "No relevant documentation was found.",
-
                 "sources": []
-
             }
-
-            return result
 
         # -----------------------------
         # BUILD CONTEXT
@@ -315,16 +372,17 @@ def ask_question(question):
         context = build_context(documents)
 
         # -----------------------------
-        # GENERATION
+        # GENERATE ANSWER
         # -----------------------------
 
-        print("Generating answer...")
+        print("\nGenerating answer...")
 
         generation_start = time.perf_counter()
 
         answer, metadata = generate_answer(
             question,
             context,
+            model=selected_model,
             return_metadata=True
         )
 
@@ -333,7 +391,6 @@ def ask_question(question):
         )
 
         input_tokens = metadata["input_tokens"]
-
         output_tokens = metadata["output_tokens"]
 
         # -----------------------------
@@ -360,17 +417,30 @@ def ask_question(question):
 
             })
 
-        result = {
+        # -----------------------------
+        # SAVE TO SEMANTIC CACHE
+        # -----------------------------
 
+        try:
+
+            save_to_cache(
+                question,
+                answer,
+                sources,
+                embedding_model
+            )
+
+        except Exception as cache_error:
+
+            print(
+                f"Cache saving failed: {cache_error}"
+            )
+
+        return {
             "question": question,
-
             "answer": answer,
-
             "sources": sources
-
         }
-
-        return result
 
     except Exception:
 
@@ -389,7 +459,7 @@ def ask_question(question):
         )
 
         # -----------------------------
-        # SAVE REQUEST METRICS
+        # REQUEST MONITORING
         # -----------------------------
 
         try:
@@ -398,11 +468,11 @@ def ask_question(question):
 
                 question=question,
 
-                model=LLM_MODEL,
+                model=selected_model,
 
-                cache_hit=False,
+                cache_hit=cache_hit,
 
-                route="baseline",
+                route=route,
 
                 retrieval_latency=round(
                     retrieval_latency, 4
@@ -430,6 +500,12 @@ def ask_question(question):
 
             print("------------------------------")
 
+            print("Cache hit:", cache_hit)
+
+            print("Selected model:", selected_model)
+
+            print("Route:", route)
+
             print(
                 f"Retrieval latency: {retrieval_latency:.4f}s"
             )
@@ -442,24 +518,17 @@ def ask_question(question):
                 f"Total latency: {total_latency:.4f}s"
             )
 
-            print(
-                f"Input tokens: {input_tokens}"
-            )
+            print("Input tokens:", input_tokens)
 
-            print(
-                f"Output tokens: {output_tokens}"
-            )
+            print("Output tokens:", output_tokens)
 
-            print(
-                f"Status: {status}"
-            )
+            print("Status:", status)
 
         except Exception as logging_error:
 
             print(
                 f"Logging failed: {logging_error}"
             )
-
 
 # -----------------------------------
 # MAIN FUNCTION

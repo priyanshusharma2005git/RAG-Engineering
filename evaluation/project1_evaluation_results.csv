@@ -1,0 +1,170 @@
+question,cache_hit,model,route,retrieval_latency_ms,generation_latency_ms,total_latency_ms,input_tokens,output_tokens,answer,retrieved_chunk_ids
+How do I define a function in Python?,False,llama3.2:3b,simple,84.09,117420.84,118094.95,3016,256,"According to the Python documentation, you can define a function in Python using the `def` keyword followed by the function name and a set of parentheses containing the function parameters.
+
+For example:
+```python
+def greet(name):
+    print(f""Hello, {name}!"")
+```
+This defines a function named `greet` that takes a single parameter `name` and prints a greeting message to the console.
+
+Source: [4.9.3.1. Positional-or-Keyword Arguments](https://docs.python.org/3/tutorial/stdlib.html#functions)
+
+Additionally, you can also define a function with default argument values, as shown in the example:
+```python
+def greet(name = ""World""):
+    print(f""Hello, {name}!"")
+```
+This defines a function named `greet` that takes an optional `name` parameter with a default value of `""World""`.
+
+Source: [4.9.1. Default Argument Values](https://docs.python.org/3/tutorial/stdlib.html#functions)
+
+You can also define a function with keyword-only arguments, as shown in the example:
+```python
+def greet(name, *, message):
+    print(f""{message}, {name}!"")
+```
+This defines a function named `greet`","[""python_002.txt_12"", ""python_005.txt_12"", ""python_002.txt_22"", ""python_005.txt_7"", ""python_004.txt_0""]"
+How do I create a POST endpoint in FastAPI?,False,llama3.2:3b,simple,33.44,109012.13,109275.58,2629,256,"To create a POST endpoint in FastAPI, you can use the `@app.post()` decorator. Here's an example:
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Item(BaseModel):
+    name: str
+    price: float
+    is_offer: bool | None = None
+
+@app.post(""/items/"")
+async def create_item(item: Item):
+    return item
+```
+
+In this example, we define a `Item` model using Pydantic, which specifies the structure of the data that will be sent in the request body. We then define a POST endpoint at `/items/` that accepts an `Item` object as a request body. The `create_item` function will be called when a POST request is made to this endpoint, and it will return the `Item` object that was sent in the request body.
+
+You can test this endpoint by sending a POST request to `http://127.0.0.1:8000/items/` with a JSON body containing the data you want to send. For example, using `curl`:
+
+```bash
+curl -X POST -H ""Content-Type: application/json"" -d '{""name"": ""Test Item"", ""price","[""fastapi_002.txt_5"", ""fastapi_002.txt_3"", ""fastapi_012.txt_1"", ""fastapi_001.txt_4"", ""fastapi_002.txt_7""]"
+What is the purpose of a Dockerfile?,False,llama3.2:3b,simple,44.1,104220.64,104638.5,2531,256,"According to the documentation, the purpose of a Dockerfile is to provide a list of instructions that Docker follows to build an image. The instructions in a Dockerfile are used to create a container image, which is a static version of all the files, environment variables, and the default command/program that should be present in a container.
+
+A Dockerfile is used to turn a list of instructions into a file that the computer follows the same way every time, allowing anyone with Docker to run that image and get exactly what you built. The instructions in a Dockerfile are used to:
+
+* Start from a base image that already has your language's runtime
+* Copy in your app and install its dependencies
+* Describe how it runs, including the port it listens on and the command that starts it
+
+The purpose of a Dockerfile is to provide a way to package an application and its dependencies into a container image, which can be run on any system that has Docker installed, without requiring the user to install any additional software.
+
+Source:
+[1] Writing your first Dockerfile | Docker Learn
+[2] Writing a Dockerfile for an existing app and build it with docker build -t todo-app .
+[3] FastAPI in Containers - Docker - FastAPI
+[4]","[""docker_006.txt_1"", ""docker_006.txt_0"", ""fastapi_020.txt_1"", ""docker_010.txt_2"", ""docker_010.txt_0""]"
+What is supervised learning?,False,llama3.2:3b,simple,63.05,104375.13,104903.23,2532,210,"According to the scikit-learn documentation, supervised learning is a type of machine learning where the algorithm is trained on labeled data, meaning that each example is associated with a target output.
+
+In supervised learning, the algorithm learns to map inputs to outputs based on the labeled data. The goal is to make predictions on new, unseen data.
+
+The scikit-learn documentation states: ""Supervised learning # Supervised learning is a type of machine learning where the algorithm is trained on labeled data, meaning that each example is associated with a target output.""
+
+Source: [1] 1.1. Supervised learning
+
+Additionally, the documentation explains that supervised learning comes in two flavors: classification and regression. Classification is used for data with discrete labels, while regression is used for data with continuous labels.
+
+Source: [1] 1.6. Nearest Neighbors
+
+Overall, supervised learning is a powerful tool for making predictions on new data, and scikit-learn provides a wide range of algorithms and tools for implementing supervised learning in practice.","[""machine_learning_010.txt_0"", ""machine_learning_001.txt_0"", ""machine_learning_008.txt_19"", ""machine_learning_008.txt_0"", ""machine_learning_001.txt_2""]"
+How does a neural network learn?,False,qwen2.5:1.5b,complex,67.26,46703.41,47299.14,1538,256,"A neural network learns by adjusting the weights and biases of its connections during the training process. This process involves the following steps:
+
+1. **Forward Propagation**: The input data is passed through the network, and the output is computed. This output is then compared to the desired output, and the difference (error) is calculated.
+
+2. **Backward Propagation**: The error is then propagated back through the network, and the weights and biases are adjusted to minimize the error. This is done using an optimization algorithm, such as stochastic gradient descent, which updates the weights and biases by taking the gradient of the loss function with respect to the weights and biases.
+
+3. **Loss Function**: The loss function is typically a measure of how far off the network's predictions are from the actual data. Common loss functions include mean squared error (MSE) for regression tasks and cross-entropy for classification tasks.
+
+4. **Gradient Descent**: The weights and biases are updated in the direction of the negative gradient of the loss function. This is done iteratively, with each update being based on a small fraction of the training data (the batch size).
+
+5. **Training Loop**: This process is repeated for multiple epochs, with the network being trained on the entire dataset. The goal","[""deep_learning_007.txt_0"", ""deep_learning_006.txt_0"", ""deep_learning_002.txt_0"", ""deep_learning_006.txt_1"", ""deep_learning_013.txt_0""]"
+What is database indexing?,False,llama3.2:3b,simple,108.1,320258.62,320857.57,2948,256,"Database indexing is a technique used to improve the speed of data retrieval from a database by creating a data structure that allows for efficient searching and retrieval of specific data.
+
+According to the PostgreSQL documentation [1], indexes are a common way to enhance database performance. An index allows the database server to find and retrieve specific rows much faster than it could do without an index.
+
+In PostgreSQL, indexes can be created on specific columns of a table, and they can be used to speed up queries that filter on those columns. For example, if you have a table with a column called ""name"" and you frequently query the table where the name starts with a certain string, you can create an index on the ""name"" column to speed up those queries.
+
+The SQLModel documentation for FastAPI [5] also discusses the use of indexes in databases. Specifically, it explains that the `Field(index=True)` decorator tells SQLModel to create a SQL index for the specified column, which can improve the speed of lookups in the database.
+
+In addition, the scikit-learn documentation [4] discusses the use of clustering algorithms, which often rely on indexing to efficiently search and retrieve data. The Calinski-Harabasz index, for example, is a measure of the quality of a clustering","[""databases_006.txt_0"", ""ai_llm_011.txt_6"", ""databases_015.txt_57"", ""machine_learning_009.txt_44"", ""fastapi_014.txt_4""]"
+What are text embeddings in NLP?,False,llama3.2:3b,simple,79.22,122255.62,122830.19,3063,256,"Text embeddings in NLP are numeric representations of text data that capture its semantic meaning. They are used as input to machine learning models, such as neural networks, to enable them to understand the meaning of text.
+
+Text embeddings are typically learned by training a neural network on a large corpus of text data, such as books, articles, or conversations. The network learns to represent each word or phrase in the text as a vector in a high-dimensional space, where similar words or phrases are closer together.
+
+Text embeddings can be used for a variety of NLP tasks, such as text classification, sentiment analysis, and information retrieval. They are particularly useful for tasks that require understanding the meaning of text, such as question answering, text summarization, and machine translation.
+
+There are many different types of text embeddings, including:
+
+* Word embeddings, such as Word2Vec and GloVe, which represent words as vectors in a high-dimensional space.
+* Sentence embeddings, such as Sentence-BERT and Universal Sentence Encoder, which represent sentences as vectors in a high-dimensional space.
+* Document embeddings, which represent entire documents as vectors in a high-dimensional space.
+
+Text embeddings are a key component of many NLP models, including transformer-based models, which have achieved state-of-the-art results in many NLP","[""ai_llm_017.txt_1"", ""ai_llm_011.txt_10"", ""ai_llm_017.txt_3"", ""ai_llm_017.txt_0"", ""ai_llm_005.txt_73""]"
+What is the purpose of Git branching?,False,llama3.2:3b,simple,82.75,149133.48,149723.2,2829,256,"The purpose of Git branching is to create a separate line of development in a Git repository, allowing for multiple versions of the codebase to coexist and be managed independently.
+
+According to the Git documentation, branches are ""cheap and easy"" to create and manage, making them a good way to try out new ideas or experiment with different approaches without affecting the main codebase [4].
+
+Branches can be used to isolate changes and make it easier to merge changes from different branches. This is achieved by setting up the branch's upstream configuration, which determines the remote branch to fetch from or push to [4].
+
+The Git documentation also explains that branches can be used for collaboration, allowing multiple developers to work on different versions of the codebase simultaneously [4].
+
+In addition, branches can be used to manage different versions of the codebase, such as stable and development branches. This is achieved by setting up the branch's merge configuration, which determines the branch to merge into when pulling changes from a remote branch [4].
+
+Overall, the purpose of Git branching is to provide a flexible and efficient way to manage multiple versions of the codebase, making it easier to collaborate and manage changes.
+
+References:
+
+[4] Git - gittutorial/advanced/branching-and-merging.html
+
+[","[""devops_003.txt_8"", ""devops_003.txt_10"", ""devops_002.txt_4"", ""devops_003.txt_12"", ""devops_003.txt_3""]"
+How does Python handle exceptions?,False,llama3.2:3b,simple,83.35,314292.91,314948.29,2960,256,"According to the Python documentation, exceptions are handled using a try-except statement. The try statement is executed first, and if no exception occurs, the except clause is skipped. If an exception occurs during execution of the try clause, the rest of the clause is skipped, and then if its type matches the exception named after the except keyword, the except clause is executed.
+
+If an exception occurs which does not match the exception named in the except clause, it is passed on to outer try statements; if no handler is found, it is an unhandled exception and execution stops with an error message (Source: [5])
+
+In other words, the try statement works as follows:
+
+1. The try clause is executed.
+2. If no exception occurs, the except clause is skipped.
+3. If an exception occurs, the rest of the try clause is skipped.
+4. If the exception type matches the exception named after the except keyword, the except clause is executed.
+5. If the exception type does not match, the exception is passed on to outer try statements.
+
+Additionally, a try statement may have more than one except clause, to specify handlers for different exceptions. At most one handler will be executed (Source: [5])
+
+It's also worth noting that exceptions can be used","[""python_006.txt_4"", ""python_006.txt_5"", ""python_006.txt_7"", ""python_006.txt_3"", ""python_006.txt_2""]"
+How can I deploy a FastAPI application using Docker?,False,qwen2.5:1.5b,complex,78.81,88430.39,89217.28,2611,256,"To deploy a FastAPI application using Docker, follow these steps:
+
+1. **Build the Docker Image**:
+   - Create a `Dockerfile` in your project directory.
+   - Copy all the code into the `Dockerfile` using the `COPY` instruction.
+   - Build the Docker image using the command:
+     ```
+     docker build -t myimage .
+     ```
+   - Alternatively, if your FastAPI is a single file, you can copy the file directly into the `code` directory and use the `CMD` instruction to run it.
+
+2. **Run the Docker Container**:
+   - Start the Docker container using the command:
+     ```
+     docker run -d --name mycontainer -p 80:80 myimage
+     ```
+   - You can check the container's URL to access your FastAPI application. For example:
+     ```
+     http://192.168.99.100/items/5?q=somequery
+     ```
+
+3. **Deploy to Cloud Providers**:
+   - Follow your cloud provider's guides to deploy your FastAPI app with Docker.
+   - Alternatively, you can use Traefik or another TLS termination proxy to handle HTTPS and automatic certificate acquisition.
+
+4","[""fastapi_020.txt_0"", ""fastapi_002.txt_7"", ""fastapi_020.txt_7"", ""fastapi_020.txt_8"", ""fastapi_020.txt_5""]"

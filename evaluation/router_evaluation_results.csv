@@ -1,0 +1,11 @@
+question,actual_route,predicted_route,correct
+What is Python?,simple,simple,True
+How do I define a function in Python?,simple,simple,True
+How do I create a POST endpoint in FastAPI?,simple,simple,True
+What is supervised learning?,simple,simple,True
+How does Python handle exceptions?,simple,simple,True
+What is database indexing?,simple,simple,True
+How does a neural network learn?,complex,complex,True
+Compare supervised and unsupervised learning.,complex,complex,True
+Explain the architectural differences between monolithic applications and microservices.,complex,complex,True
+How can I deploy a FastAPI application using Docker?,complex,complex,True

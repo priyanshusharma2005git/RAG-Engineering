@@ -339,3 +339,96 @@ Computer Science \| Machine Learning \| Deep Learning \| AI Engineering
 This project is being developed incrementally, starting with a measured
 baseline RAG implementation and progressing toward more advanced RAG
 engineering techniques.
+
+
+
+
+
+## Project 1: Semantic Caching & Heuristic Model Routing
+
+### Overview
+
+Enhanced the baseline RAG pipeline with semantic caching and heuristic model routing to improve response efficiency while maintaining answer quality.
+
+### Key Features
+
+**1. Semantic Caching**
+- Implemented semantic similarity-based caching using ChromaDB.
+- Reuses previously generated answers for similar questions.
+- Uses `all-MiniLM-L6-v2` to generate question embeddings.
+- Configured a similarity threshold of 0.90.
+- Stores answers and their source information.
+
+**2. Heuristic Model Routing**
+- Implemented rule-based question complexity detection.
+- Routes questions to different Ollama models.
+- Uses question keywords, length, and structure to determine complexity.
+
+| Route | Model |
+|---|---|
+| Simple | llama3.2:3b |
+| Complex | qwen2.5:1.5b |
+
+**3. Performance Monitoring**
+- Tracks retrieval latency.
+- Tracks generation latency.
+- Measures total request latency.
+- Records cache hits and misses.
+- Evaluates routing performance.
+
+### Evaluation Results
+
+Evaluated using 10 manually selected questions.
+
+#### Performance Comparison
+
+| Metric | Baseline | Project 1 |
+|---|---:|---:|
+| Retrieval Latency | 228.88 ms | 72.42 ms |
+| Generation Latency | 131.53 sec | 147.61 sec |
+| Total Latency | 131.76 sec | 148.18 sec |
+
+#### Semantic Cache Performance
+
+| Metric | Result |
+|---|---:|
+| Cache Hit Rate | 100% |
+| Average Cache Lookup | 34.86 ms |
+| Warm Cache Questions | 10/10 |
+
+Warm-cache lookup latency was approximately 99.97% lower than baseline average total latency.
+
+#### Answer Quality Comparison
+
+| Metric | Baseline | Project 1 |
+|---|---:|---:|
+| Faithfulness | 3.90/5 | 4.00/5 |
+| Answer Relevance | 5.00/5 | 5.00/5 |
+| Context Relevance | 4.10/5 | 4.00/5 |
+
+#### Router Evaluation
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 100% |
+| Precision | 100% |
+| Recall | 100% |
+| F1-score | 100% |
+
+Note: Router evaluation used a small, manually labeled dataset of 10 questions. These results should not be interpreted as generalization performance.
+
+### Key Findings
+
+- Reduced average retrieval latency.
+- Achieved 100% cache hits on the warm-cache test set.
+- Maintained broadly consistent answer quality.
+- Cold-cache total latency increased by approximately 12.46%.
+- Demonstrated the potential of semantic caching for repeated and similar queries.
+
+### Limitations
+
+- Small evaluation dataset.
+- Cold-cache latency requires further optimization.
+- Heuristic routing needs testing on a larger dataset.
+- Similarity threshold requires further tuning.
+- Actual API cost savings were not measured because inference uses local Ollama models.
