@@ -7,6 +7,7 @@ from sentence_transformers import SentenceTransformer
 
 from src.monitoring.request_logger import log_request
 from src.semantic_cache import search_cache, save_to_cache
+from src.router import route_question
 
 
 # -----------------------------------
@@ -159,7 +160,12 @@ Content:
 # GENERATE ANSWER USING OLLAMA
 # -----------------------------------
 
-def generate_answer(question, context, return_metadata=False):
+def generate_answer(
+    question,
+    context,
+    model=LLM_MODEL,
+    return_metadata=False
+):
 
     system_prompt = """
 You are a technical documentation assistant.
@@ -194,7 +200,7 @@ Provide a helpful answer with source citations.
 
     payload = {
 
-        "model": LLM_MODEL,
+        "model": model,
 
         "messages": [
 
@@ -213,7 +219,9 @@ Provide a helpful answer with source citations.
         "stream": False,
 
         "options": {
-            "temperature": 0.2
+            "temperature": 0.2,
+            "num_predict": 256,
+            "num_ctx": 3072
         }
 
     }
@@ -221,7 +229,7 @@ Provide a helpful answer with source citations.
     response = requests.post(
         OLLAMA_URL,
         json=payload,
-        timeout=300
+        timeout=600
     )
 
     response.raise_for_status()
@@ -269,6 +277,7 @@ def ask_question(question):
 
     retrieval_latency = 0
     generation_latency = 0
+
     total_start = time.perf_counter()
 
     input_tokens = 0
@@ -276,6 +285,8 @@ def ask_question(question):
 
     status = "success"
     cache_hit = False
+
+    selected_model = LLM_MODEL
     route = "baseline"
 
     try:
@@ -297,7 +308,6 @@ def ask_question(question):
             time.perf_counter() - cache_start
         )
 
-        # CACHE HIT
         if cached_result:
 
             print("\nCACHE HIT!")
@@ -305,23 +315,34 @@ def ask_question(question):
             cache_hit = True
             route = "semantic_cache"
 
-            result = {
+            print(
+                f"Similarity: {cached_result['similarity']:.4f}"
+            )
+
+            return {
                 "question": question,
                 "answer": cached_result["answer"],
                 "sources": cached_result["sources"]
             }
 
-            print(
-                f"Similarity: {cached_result['similarity']:.4f}"
-            )
-
-            return result
-
-        # CACHE MISS
         print("\nCACHE MISS!")
 
         # -----------------------------
-        # RETRIEVAL
+        # QUESTION ROUTING
+        # -----------------------------
+
+        print("\nSelecting appropriate model...")
+
+        routing = route_question(question)
+
+        selected_model = routing["model"]
+        route = routing["route"]
+
+        print("Selected model:", selected_model)
+        print("Route:", route)
+
+        # -----------------------------
+        # DOCUMENT RETRIEVAL
         # -----------------------------
 
         print("\nRetrieving relevant documents...")
@@ -351,16 +372,17 @@ def ask_question(question):
         context = build_context(documents)
 
         # -----------------------------
-        # GENERATION
+        # GENERATE ANSWER
         # -----------------------------
 
-        print("Generating answer...")
+        print("\nGenerating answer...")
 
         generation_start = time.perf_counter()
 
         answer, metadata = generate_answer(
             question,
             context,
+            model=selected_model,
             return_metadata=True
         )
 
@@ -396,7 +418,7 @@ def ask_question(question):
             })
 
         # -----------------------------
-        # SAVE ANSWER TO CACHE
+        # SAVE TO SEMANTIC CACHE
         # -----------------------------
 
         try:
@@ -414,21 +436,11 @@ def ask_question(question):
                 f"Cache saving failed: {cache_error}"
             )
 
-        # -----------------------------
-        # FINAL RESPONSE
-        # -----------------------------
-
-        result = {
-
+        return {
             "question": question,
-
             "answer": answer,
-
             "sources": sources
-
         }
-
-        return result
 
     except Exception:
 
@@ -439,7 +451,7 @@ def ask_question(question):
     finally:
 
         # -----------------------------
-        # TOTAL LATENCY
+        # CALCULATE TOTAL LATENCY
         # -----------------------------
 
         total_latency = (
@@ -447,7 +459,7 @@ def ask_question(question):
         )
 
         # -----------------------------
-        # REQUEST LOGGING
+        # REQUEST MONITORING
         # -----------------------------
 
         try:
@@ -456,7 +468,7 @@ def ask_question(question):
 
                 question=question,
 
-                model=LLM_MODEL,
+                model=selected_model,
 
                 cache_hit=cache_hit,
 
@@ -488,13 +500,11 @@ def ask_question(question):
 
             print("------------------------------")
 
-            print(
-                f"Cache hit: {cache_hit}"
-            )
+            print("Cache hit:", cache_hit)
 
-            print(
-                f"Route: {route}"
-            )
+            print("Selected model:", selected_model)
+
+            print("Route:", route)
 
             print(
                 f"Retrieval latency: {retrieval_latency:.4f}s"
@@ -508,24 +518,17 @@ def ask_question(question):
                 f"Total latency: {total_latency:.4f}s"
             )
 
-            print(
-                f"Input tokens: {input_tokens}"
-            )
+            print("Input tokens:", input_tokens)
 
-            print(
-                f"Output tokens: {output_tokens}"
-            )
+            print("Output tokens:", output_tokens)
 
-            print(
-                f"Status: {status}"
-            )
+            print("Status:", status)
 
         except Exception as logging_error:
 
             print(
                 f"Logging failed: {logging_error}"
             )
-
 
 # -----------------------------------
 # MAIN FUNCTION
